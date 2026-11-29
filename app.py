@@ -1,5 +1,5 @@
 import sqlite3
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from flask import Flask, redirect, render_template_string, request, url_for
 
 from init_db import get_connection, init_db
@@ -60,6 +60,33 @@ BASE_HTML = """
       padding: 14px;
       margin-bottom: 12px;
     }
+    details.fahrzeug-box summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      user-select: none;
+    }
+    details.fahrzeug-box summary::-webkit-details-marker {
+      display: none;
+    }
+    details.fahrzeug-box summary .f-title::before {
+      content: "▸ ";
+      color: var(--muted);
+      display: inline-block;
+      transition: transform 0.15s ease;
+    }
+    details.fahrzeug-box[open] summary .f-title::before {
+      transform: rotate(90deg);
+    }
+    .f-content {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
     .row-between {
       display: flex;
       justify-content: space-between;
@@ -92,7 +119,7 @@ BASE_HTML = """
     }
     .btn-sm { padding: 5px 10px; font-size: 13px; }
     .btn-sec { background: #e2e8f0; color: #0f172a; }
-    input[type="text"], input[type="number"], input[type="date"], select {
+    input[type="text"], input[type="number"], select {
       padding: 7px 9px;
       border: 1px solid var(--border);
       border-radius: 6px;
@@ -156,37 +183,39 @@ INDEX_TPL = """
 </div>
 
 {% for f in fahrzeuge %}
-  <div class="card">
-    <div class="row-between">
-      <div>
-        <strong>{{ f.code }}</strong> <span class="muted">({{ f.name }})</span>
+  <details class="card fahrzeug-box">
+    <summary>
+      <div class="f-title">
+        <strong>{{ f.code }}</strong>
+        <span class="muted">({{ f.name }} · {{ kisten_by_f[f.id] | length }} Kisten)</span>
       </div>
       <span class="badge {{ 'b-bad' if f.fehlbestaende > 0 else 'b-ok' }}">
         {{ 'Fehlbestand: ' ~ f.fehlbestaende if f.fehlbestaende > 0 else 'Bestand OK' }}
       </span>
+    </summary>
+    <div class="f-content">
+      {% if not kisten_by_f[f.id] %}
+        <div class="muted">Noch keine Kisten zugeordnet.</div>
+      {% endif %}
+      {% for k in kisten_by_f[f.id] %}
+        <a class="kiste-link" href="{{ url_for('kiste_detail', code=k.code) }}">
+          <div class="row-between" style="padding: 6px 0;">
+            <div>
+              <strong>{{ k.code }}</strong> – {{ k.name }}<br>
+              <span class="muted">Letzter Check: {{ k.letzter_check or 'noch keiner' }}</span>
+            </div>
+            <div>
+              {% if k.fehlend > 0 %}
+                <span class="badge b-bad">{{ k.fehlend }} offen</span>
+              {% else %}
+                <span class="badge b-ok">OK</span>
+              {% endif %}
+            </div>
+          </div>
+        </a>
+      {% endfor %}
     </div>
-    <hr style="border:0;border-top:1px solid var(--border);margin:10px 0;">
-    {% if not kisten_by_f[f.id] %}
-      <div class="muted">Noch keine Kisten zugeordnet.</div>
-    {% endif %}
-    {% for k in kisten_by_f[f.id] %}
-      <a class="kiste-link" href="{{ url_for('kiste_detail', code=k.code) }}">
-        <div class="row-between" style="padding: 6px 0;">
-          <div>
-            <strong>{{ k.code }}</strong> – {{ k.name }}<br>
-            <span class="muted">Letzter Check: {{ k.letzter_check or 'noch keiner' }}</span>
-          </div>
-          <div>
-            {% if k.fehlend > 0 %}
-              <span class="badge b-bad">{{ k.fehlend }} offen</span>
-            {% else %}
-              <span class="badge b-ok">OK</span>
-            {% endif %}
-          </div>
-        </div>
-      </a>
-    {% endfor %}
-  </div>
+  </details>
 {% endfor %}
 """
 
@@ -219,7 +248,7 @@ KISTE_TPL = """
       <input type="number" name="anzahl_ist" min="0" value="1" required style="width:75px;">
     </label>
     <label class="muted">MHD:
-      <input type="date" name="ablauf_datum">
+      <input type="text" name="ablauf_datum" placeholder="TT/MM/JJJJ" pattern="\d{2}/\d{2}/\d{4}" style="width:115px;">
     </label>
     <label class="muted" style="display:flex;align-items:center;gap:4px;">
       <input type="checkbox" name="bund" value="1"> Bund
@@ -241,7 +270,7 @@ KISTE_TPL = """
         <div class="muted">
           Soll: <strong>{{ item.anzahl_soll }}</strong> {{ item.einheit }} ·
           Ist: <strong>{{ item.anzahl_ist }}</strong> {{ item.einheit }}
-          {% if item.ablauf_datum %}· MHD: <strong>{{ item.ablauf_datum }}</strong>{% else %}· MHD: keins{% endif %}
+          {% if item.mhd_anzeige %}· MHD: <strong>{{ item.mhd_anzeige }}</strong>{% else %}· MHD: keins{% endif %}
         </div>
       </div>
       <div>
@@ -268,7 +297,7 @@ KISTE_TPL = """
         <input type="number" name="anzahl_ist" min="0" value="{{ item.anzahl_ist }}" style="width:75px;">
       </label>
       <label class="muted">MHD:
-        <input type="date" name="ablauf_datum" value="{{ item.ablauf_datum or '' }}">
+        <input type="text" name="ablauf_datum" value="{{ item.mhd_anzeige or '' }}" placeholder="TT/MM/JJJJ" pattern="\d{2}/\d{2}/\d{4}" style="width:115px;">
       </label>
       <button type="submit" name="action" value="set" class="btn btn-sm">Speichern</button>
     </form>
@@ -290,7 +319,7 @@ PROBLEME_TPL = """
       <div>
         <a href="{{ url_for('kiste_detail', code=r.kiste_code) }}"><strong>{{ r.kiste_code }}</strong></a>
         ({{ r.fahrzeug_code }}) – <strong>{{ r.name }}</strong>
-        <div class="muted">Ist: {{ r.anzahl_ist }} / Soll: {{ r.anzahl_soll }} {{ r.einheit }} · MHD: {{ r.ablauf_datum or '-' }}</div>
+        <div class="muted">Ist: {{ r.anzahl_ist }} / Soll: {{ r.anzahl_soll }} {{ r.einheit }} · MHD: {{ r.mhd_anzeige or '-' }}</div>
       </div>
       <div>
         {% if r.anzahl_ist < r.anzahl_soll %}
@@ -327,13 +356,40 @@ LOG_TPL = """
 """
 
 
+def parse_mhd_to_iso(raw_value: str | None) -> tuple[str | None, bool]:
+    """Wandelt Eingaben (TT/MM/JJJJ, TT.MM.JJJJ oder YYYY-MM-DD) in ISO YYYY-MM-DD um."""
+    val = (raw_value or "").strip()
+    if not val:
+        return None, True
+    for fmt in ("%d/%m/%Y", "%d.%m.%Y", "%Y-%m-%d"):
+        try:
+            dt = datetime.strptime(val, fmt).date()
+            return dt.isoformat(), True
+        except ValueError:
+            continue
+    return None, False
+
+
+def format_mhd_anzeige(ablauf_datum: str | None) -> str | None:
+    """Formatiert ein gespeichertes Datum als TT/MM/JJJJ."""
+    if not ablauf_datum:
+        return None
+    for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%d.%m.%Y"):
+        try:
+            dt = datetime.strptime(ablauf_datum, fmt).date()
+            return dt.strftime("%d/%m/%Y")
+        except ValueError:
+            continue
+    return ablauf_datum
+
+
 def mhd_status(ablauf_datum: str | None) -> str:
     if not ablauf_datum:
         return "none"
-    try:
-        mhd = date.fromisoformat(ablauf_datum)
-    except ValueError:
+    iso_val, ok = parse_mhd_to_iso(ablauf_datum)
+    if not ok or not iso_val:
         return "none"
+    mhd = date.fromisoformat(iso_val)
     heute = date.today()
     if mhd < heute:
         return "expired"
@@ -398,6 +454,7 @@ def _render_kiste(code: str, error_msg: str | None = None):
     for r in raw_items:
         d = dict(r)
         d["mhd_status"] = mhd_status(d["ablauf_datum"])
+        d["mhd_anzeige"] = format_mhd_anzeige(d["ablauf_datum"])
         items.append(d)
 
     body = render_template_string(KISTE_TPL, kiste=dict(kiste), items=items)
@@ -443,8 +500,11 @@ def item_neu(code: str):
     einheit = (request.form.get("einheit") or "Stück").strip() or "Stück"
     anzahl_soll = max(0, int(request.form.get("anzahl_soll", "0")))
     anzahl_ist = max(0, int(request.form.get("anzahl_ist", "0")))
-    ablauf_datum = (request.form.get("ablauf_datum") or "").strip() or None
+    ablauf_datum, mhd_ok = parse_mhd_to_iso(request.form.get("ablauf_datum"))
     bund = 1 if request.form.get("bund") == "1" else 0
+
+    if not mhd_ok:
+        return _render_kiste(code, "Ungültiges MHD-Datum. Bitte TT/MM/JJJJ verwenden (z. B. 01/06/2028).")
 
     if not name:
         return _render_kiste(code, "Bitte eine Materialbezeichnung angeben.")
@@ -494,6 +554,7 @@ def item_update(item_id: int):
         conn.close()
         return "Item nicht gefunden", 404
 
+    kiste_code = conn.execute("SELECT code FROM kisten WHERE id = ?", (item["kisten_id"],)).fetchone()["code"]
     alt_ist = item["anzahl_ist"]
     alt_mhd = item["ablauf_datum"]
 
@@ -502,7 +563,10 @@ def item_update(item_id: int):
         neu_mhd = alt_mhd
     else:
         neu_ist = max(0, int(request.form.get("anzahl_ist", alt_ist)))
-        neu_mhd = (request.form.get("ablauf_datum") or "").strip() or None
+        neu_mhd, mhd_ok = parse_mhd_to_iso(request.form.get("ablauf_datum"))
+        if not mhd_ok:
+            conn.close()
+            return _render_kiste(kiste_code, "Ungültiges MHD-Datum. Bitte TT/MM/JJJJ verwenden (z. B. 01/06/2028).")
 
     conn.execute(
         "UPDATE items SET anzahl_ist = ?, ablauf_datum = ? WHERE id = ?",
@@ -513,7 +577,9 @@ def item_update(item_id: int):
     if neu_ist != alt_ist:
         hinweise.append(f"Bestand {alt_ist} -> {neu_ist}")
     if neu_mhd != alt_mhd:
-        hinweise.append(f"MHD {alt_mhd or '-'} -> {neu_mhd or '-'}")
+        alt_fmt = format_mhd_anzeige(alt_mhd) or "-"
+        neu_fmt = format_mhd_anzeige(neu_mhd) or "-"
+        hinweise.append(f"MHD {alt_fmt} -> {neu_fmt}")
     notiz = " · ".join(hinweise) if hinweise else "Gespeichert (keine Änderung)"
 
     conn.execute("""
@@ -521,7 +587,6 @@ def item_update(item_id: int):
         VALUES (?, ?, ?, ?, ?, ?)
     """, (helfer, item["kisten_id"], item_id, alt_ist, neu_ist, notiz))
 
-    kiste_code = conn.execute("SELECT code FROM kisten WHERE id = ?", (item["kisten_id"],)).fetchone()["code"]
     conn.commit()
     conn.close()
     return redirect(url_for("kiste_detail", code=kiste_code))
@@ -571,6 +636,7 @@ def probleme():
         d = dict(r)
         st = mhd_status(d["ablauf_datum"])
         d["mhd_status"] = st
+        d["mhd_anzeige"] = format_mhd_anzeige(d["ablauf_datum"])
         if d["anzahl_ist"] < d["anzahl_soll"] or st in ("expired", "soon"):
             rows.append(d)
 

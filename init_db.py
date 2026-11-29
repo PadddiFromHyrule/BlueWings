@@ -77,45 +77,6 @@ def init_db() -> None:
         fahrzeuge,
     )
 
-    cur.execute("SELECT id, code FROM fahrzeug")
-    fahrzeug_ids = {row["code"]: row["id"] for row in cur.fetchall()}
-
-    # 2. Kisten und Rucksäcke anlegen
-    kisten_start = [
-        ("G1-K01", fahrzeug_ids["GWSAN1"], "Kiste 01 – Beatmung A"),
-        ("G1-K02", fahrzeug_ids["GWSAN1"], "Kiste 02 – Infusionsstativ"),
-        ("G2-K01", fahrzeug_ids["GWSAN2"], "Kiste 01 – Beatmung A"),
-        ("M8-R01", fahrzeug_ids["MTW8"], "Sanitätsrucksack"),
-    ]
-    cur.executemany(
-        """
-        INSERT OR IGNORE INTO kisten (code, fahrzeug_id, name, letzter_check)
-        VALUES (?, ?, ?, ?)
-        """,
-        [(c_code, v_id, c_name, None) for c_code, v_id, c_name in kisten_start],
-    )
-
-    cur.execute("SELECT id, code FROM kisten")
-    kisten_ids = {row["code"]: row["id"] for row in cur.fetchall()}
-
-    # 3. Start-Material idempotent einfügen (bestehende Ist-Bestände bleiben erhalten)
-    items_start = [
-        (kisten_ids["G1-K01"], "Beatmungsbeutel Erwachsene", "Stück", 2, 2, "2028-06-01", 1),
-        (kisten_ids["G1-K01"], "Güdeltubus Set", "Set", 1, 1, None, 1),
-        (kisten_ids["G1-K02"], "Infusionsstativ", "Stück", 10, 10, None, 1),
-        (kisten_ids["G2-K01"], "Beatmungsbeutel Erwachsene", "Stück", 2, 2, "2026-10-01", 1),
-        (kisten_ids["M8-R01"], "Verbandpäckchen groß", "Stück", 4, 4, "2029-01-20", 0),
-        (kisten_ids["M8-R01"], "Einmalhandschuhe", "Paar", 10, 7, None, 0),
-    ]
-    cur.executemany(
-        """
-        INSERT OR IGNORE INTO items
-            (kisten_id, name, einheit, anzahl_soll, anzahl_ist, ablauf_datum, bund)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-        """,
-        items_start,
-    )
-
     conn.commit()
     conn.close()
     print(f"Datenbank bereit unter: {DB_PATH}")
