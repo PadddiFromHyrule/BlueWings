@@ -1,3 +1,4 @@
+import sqlite3
 from datetime import date, timedelta
 from flask import Flask, redirect, render_template_string, request, url_for
 
@@ -91,11 +92,20 @@ BASE_HTML = """
     }
     .btn-sm { padding: 5px 10px; font-size: 13px; }
     .btn-sec { background: #e2e8f0; color: #0f172a; }
-    input[type="text"], input[type="number"] {
-      padding: 6px 8px;
+    input[type="text"], input[type="number"], input[type="date"], select {
+      padding: 7px 9px;
       border: 1px solid var(--border);
       border-radius: 6px;
       font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+    .form-grid {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 8px;
     }
     .muted { color: var(--muted); font-size: 13px; }
     .item-controls {
@@ -119,6 +129,11 @@ BASE_HTML = """
     <a href="{{ url_for('log_view') }}">Protokoll</a>
   </header>
   <main>
+    {% if error_msg %}
+      <div class="card" style="border-color: var(--bad); background: #fef2f2; color: var(--bad);">
+        <strong>Hinweis:</strong> {{ error_msg }}
+      </div>
+    {% endif %}
     {{ content | safe }}
   </main>
 </body>
@@ -126,6 +141,20 @@ BASE_HTML = """
 """
 
 INDEX_TPL = """
+<div class="card">
+  <strong>Neue Kiste / neuen Rucksack anlegen</strong>
+  <form method="post" action="{{ url_for('kiste_neu') }}" class="form-grid">
+    <select name="fahrzeug_id" required>
+      {% for f in fahrzeuge %}
+        <option value="{{ f.id }}">{{ f.code }} ({{ f.name }})</option>
+      {% endfor %}
+    </select>
+    <input type="text" name="code" placeholder="Code (z. B. G1-K03)" required style="width:150px;">
+    <input type="text" name="name" placeholder="Bezeichnung (z. B. Kiste 03 – Trauma)" required style="min-width:220px;flex:1;">
+    <button type="submit" class="btn">Kiste anlegen</button>
+  </form>
+</div>
+
 {% for f in fahrzeuge %}
   <div class="card">
     <div class="row-between">
@@ -137,6 +166,9 @@ INDEX_TPL = """
       </span>
     </div>
     <hr style="border:0;border-top:1px solid var(--border);margin:10px 0;">
+    {% if not kisten_by_f[f.id] %}
+      <div class="muted">Noch keine Kisten zugeordnet.</div>
+    {% endif %}
     {% for k in kisten_by_f[f.id] %}
       <a class="kiste-link" href="{{ url_for('kiste_detail', code=k.code) }}">
         <div class="row-between" style="padding: 6px 0;">
@@ -174,6 +206,31 @@ KISTE_TPL = """
     </div>
   </form>
 </div>
+
+<div class="card">
+  <strong>Neues Material zur Kiste hinzufügen</strong>
+  <form method="post" action="{{ url_for('item_neu', code=kiste.code) }}" class="form-grid">
+    <input type="text" name="name" placeholder="Materialbezeichnung" required style="min-width:200px;flex:1;">
+    <input type="text" name="einheit" value="Stück" placeholder="Einheit" required style="width:95px;">
+    <label class="muted">Soll:
+      <input type="number" name="anzahl_soll" min="0" value="1" required style="width:75px;">
+    </label>
+    <label class="muted">Ist:
+      <input type="number" name="anzahl_ist" min="0" value="1" required style="width:75px;">
+    </label>
+    <label class="muted">MHD:
+      <input type="date" name="ablauf_datum">
+    </label>
+    <label class="muted" style="display:flex;align-items:center;gap:4px;">
+      <input type="checkbox" name="bund" value="1"> Bund
+    </label>
+    <button type="submit" class="btn">Material hinzufügen</button>
+  </form>
+</div>
+
+{% if not items %}
+  <div class="card"><span class="muted">Noch kein Material in dieser Kiste hinterlegt.</span></div>
+{% endif %}
 
 {% for item in items %}
   <div class="card">
@@ -280,12 +337,11 @@ def mhd_status(ablauf_datum: str | None) -> str:
     return "ok"
 
 
-def render_page(title: str, body_html: str) -> str:
-    return render_template_string(BASE_HTML, title=title, content=body_html)
+def render_page(title: str, body_html: str, error_msg: str | None = None) -> str:
+    return render_template_string(BASE_HTML, title=title, content=body_html, error_msg=error_msg)
 
 
-@app.route("/")
-def index():
+def _render_index(error_msg: str | None = None) -> str:
     conn = get_connection()
     fahrzeuge = [dict(r) for r in conn.execute("SELECT id, code, name FROM fahrzeug ORDER BY id")]
     kisten_rows = conn.execute("""
@@ -310,11 +366,10 @@ def index():
         f["fehlbestaende"] = fehl_by_f[f["id"]]
 
     body = render_template_string(INDEX_TPL, fahrzeuge=fahrzeuge, kisten_by_f=kisten_by_f)
-    return render_page("Übersicht", body)
+    return render_page("Übersicht", body, error_msg=error_msg)
 
 
-@app.route("/kiste/<code>")
-def kiste_detail(code: str):
+def _render_kiste(code: str, error_msg: str | None = None):
     conn = get_connection()
     kiste = conn.execute("""
         SELECT k.id, k.code, k.name, k.letzter_check, f.code AS fahrzeug_code, f.name AS fahrzeug_name
@@ -341,7 +396,83 @@ def kiste_detail(code: str):
         items.append(d)
 
     body = render_template_string(KISTE_TPL, kiste=dict(kiste), items=items)
-    return render_page(kiste["code"], body)
+    return render_page(kiste["code"], body, error_msg=error_msg)
+
+
+@app.route("/")
+def index():
+    return _render_index()
+
+
+@app.route("/kiste/neu", methods=["POST"])
+def kiste_neu():
+    fahrzeug_id = int(request.form.get("fahrzeug_id", "0"))
+    code = (request.form.get("code") or "").strip().upper()
+    name = (request.form.get("name") or "").strip()
+
+    if not code or not name or fahrzeug_id <= 0:
+        return _render_index("Bitte Fahrzeug, Code und Bezeichnung ausfüllen.")
+
+    conn = get_connection()
+    try:
+        conn.execute(
+            "INSERT INTO kisten (code, fahrzeug_id, name, letzter_check) VALUES (?, ?, ?, NULL)",
+            (code, fahrzeug_id, name),
+        )
+        conn.commit()
+    except sqlite3.IntegrityError:
+        conn.close()
+        return _render_index(f"Der Kisten-Code '{code}' existiert bereits.")
+    conn.close()
+    return redirect(url_for("kiste_detail", code=code))
+
+
+@app.route("/kiste/<code>")
+def kiste_detail(code: str):
+    return _render_kiste(code)
+
+
+@app.route("/kiste/<code>/item/neu", methods=["POST"])
+def item_neu(code: str):
+    name = (request.form.get("name") or "").strip()
+    einheit = (request.form.get("einheit") or "Stück").strip() or "Stück"
+    anzahl_soll = max(0, int(request.form.get("anzahl_soll", "0")))
+    anzahl_ist = max(0, int(request.form.get("anzahl_ist", "0")))
+    ablauf_datum = (request.form.get("ablauf_datum") or "").strip() or None
+    bund = 1 if request.form.get("bund") == "1" else 0
+
+    if not name:
+        return _render_kiste(code, "Bitte eine Materialbezeichnung angeben.")
+
+    conn = get_connection()
+    kiste = conn.execute("SELECT id FROM kisten WHERE code = ?", (code,)).fetchone()
+    if not kiste:
+        conn.close()
+        return "Kiste nicht gefunden", 404
+
+    try:
+        cur = conn.execute(
+            """
+            INSERT INTO items (kisten_id, name, einheit, anzahl_soll, anzahl_ist, ablauf_datum, bund)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (kiste["id"], name, einheit, anzahl_soll, anzahl_ist, ablauf_datum, bund),
+        )
+        item_id = cur.lastrowid
+        conn.execute(
+            """
+            INSERT INTO check_log (kisten_id, item_id, alt_ist, neu_ist, notiz)
+            VALUES (?, ?, 0, ?, ?)
+            """,
+            (kiste["id"], item_id, anzahl_ist, f"Material neu angelegt (Soll: {anzahl_soll} {einheit})"),
+        )
+        conn.commit()
+    except sqlite3.IntegrityError:
+        conn.close()
+        return _render_kiste(code, f"'{name}' gibt es in dieser Kiste bereits.")
+
+    conn.close()
+    return redirect(url_for("kiste_detail", code=code))
 
 
 @app.route("/item/<int:item_id>/update", methods=["POST"])
