@@ -241,7 +241,7 @@ KISTE_TPL = """
         <div class="muted">
           Soll: <strong>{{ item.anzahl_soll }}</strong> {{ item.einheit }} ·
           Ist: <strong>{{ item.anzahl_ist }}</strong> {{ item.einheit }}
-          {% if item.ablauf_datum %}· MHD: {{ item.ablauf_datum }}{% endif %}
+          {% if item.ablauf_datum %}· MHD: <strong>{{ item.ablauf_datum }}</strong>{% else %}· MHD: keins{% endif %}
         </div>
       </div>
       <div>
@@ -264,7 +264,12 @@ KISTE_TPL = """
       <input type="text" name="helfer" placeholder="Helfer (optional)" style="width:150px;">
       <button type="submit" name="delta" value="-1" class="btn btn-sm btn-sec">-1</button>
       <button type="submit" name="delta" value="1" class="btn btn-sm btn-sec">+1</button>
-      <input type="number" name="anzahl_ist" min="0" value="{{ item.anzahl_ist }}" style="width:80px;">
+      <label class="muted">Ist:
+        <input type="number" name="anzahl_ist" min="0" value="{{ item.anzahl_ist }}" style="width:75px;">
+      </label>
+      <label class="muted">MHD:
+        <input type="date" name="ablauf_datum" value="{{ item.ablauf_datum or '' }}">
+      </label>
       <button type="submit" name="action" value="set" class="btn btn-sm">Speichern</button>
     </form>
   </div>
@@ -310,7 +315,7 @@ LOG_TPL = """
   <div class="card">
     <div class="muted">{{ e.zeitstempel }} · Helfer: <strong>{{ e.helfer or 'unbekannt' }}</strong> · Kiste: <strong>{{ e.kiste_code }}</strong></div>
     <div>
-      {% if e.item_name %}
+      {% if e.item_name and e.alt_ist is not none and e.neu_ist is not none %}
         {{ e.item_name }}: Ist {{ e.alt_ist }} &rarr; {{ e.neu_ist }}
       {% endif %}
       {% if e.notiz %}
@@ -481,22 +486,40 @@ def item_update(item_id: int):
     delta_raw = request.form.get("delta")
 
     conn = get_connection()
-    item = conn.execute("SELECT id, kisten_id, anzahl_ist FROM items WHERE id = ?", (item_id,)).fetchone()
+    item = conn.execute(
+        "SELECT id, kisten_id, name, anzahl_ist, ablauf_datum FROM items WHERE id = ?",
+        (item_id,),
+    ).fetchone()
     if not item:
         conn.close()
         return "Item nicht gefunden", 404
 
     alt_ist = item["anzahl_ist"]
+    alt_mhd = item["ablauf_datum"]
+
     if delta_raw is not None:
         neu_ist = max(0, alt_ist + int(delta_raw))
+        neu_mhd = alt_mhd
     else:
         neu_ist = max(0, int(request.form.get("anzahl_ist", alt_ist)))
+        neu_mhd = (request.form.get("ablauf_datum") or "").strip() or None
 
-    conn.execute("UPDATE items SET anzahl_ist = ? WHERE id = ?", (neu_ist, item_id))
+    conn.execute(
+        "UPDATE items SET anzahl_ist = ?, ablauf_datum = ? WHERE id = ?",
+        (neu_ist, neu_mhd, item_id),
+    )
+
+    hinweise = []
+    if neu_ist != alt_ist:
+        hinweise.append(f"Bestand {alt_ist} -> {neu_ist}")
+    if neu_mhd != alt_mhd:
+        hinweise.append(f"MHD {alt_mhd or '-'} -> {neu_mhd or '-'}")
+    notiz = " · ".join(hinweise) if hinweise else "Gespeichert (keine Änderung)"
+
     conn.execute("""
         INSERT INTO check_log (helfer, kisten_id, item_id, alt_ist, neu_ist, notiz)
         VALUES (?, ?, ?, ?, ?, ?)
-    """, (helfer, item["kisten_id"], item_id, alt_ist, neu_ist, "Bestandsänderung"))
+    """, (helfer, item["kisten_id"], item_id, alt_ist, neu_ist, notiz))
 
     kiste_code = conn.execute("SELECT code FROM kisten WHERE id = ?", (item["kisten_id"],)).fetchone()["code"]
     conn.commit()
