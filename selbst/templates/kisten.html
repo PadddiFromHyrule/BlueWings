@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Kisten</title>
+</head>
+<body>
+
+<h1>Kisten von {{ fahrzeug }}</h1>
+
+<table>
+    <thead>
+        <tr>
+            <th>Rufname</th>
+            <th>Nummer</th>
+            <th>Name</th>
+            <th>Letzter Check</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for kiste in kisten %}
+        <tr>
+            <td>{{ kiste[0] }}</td>
+            <td>{{ kiste[1] }}</td>
+            <td>{{ kiste[2] }}</td>
+            <td>{{ kiste[3] }}</td>
+        </tr>
+    </tbody>
+    {% endfor %}
+
+</table>
+
+</body>
+</html>
