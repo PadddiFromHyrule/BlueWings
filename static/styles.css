@@ -1,0 +1,9 @@
+thead th {
+      background-color: #e13030; /* Grün für Tabellenkopf */
+    }
+tbody tr:nth-child(odd) td {
+      background-color: #f2f2f2; /* Hellgrauer Hintergrund für ungerade Zeilen */
+    }
+tbody tr:nth-child(even) td {
+      background-color: #ffffff; /* Weißer Hintergrund für gerade Zeilen */
+}

@@ -3,40 +3,38 @@ from pathlib import Path
 
 DB_PATH = Path(__file__).parent / "gwsan.db"
 
-
-def get_connection() -> sqlite3.Connection:
-    conn = sqlite3.connect(DB_PATH, timeout=10.0)
-    conn.row_factory = sqlite3.Row
+def get_connection():
+    conn = sqlite3.connect(DB_PATH)
+    # Bei gelöschtem Fahrzeug oder Kiste, Inhalte löschen (ON DELETE CASCADE)
     conn.execute("PRAGMA foreign_keys = ON;")
-    conn.execute("PRAGMA journal_mode = WAL;")
     return conn
 
-
-def init_db() -> None:
+def init_db():
     conn = get_connection()
     cur = conn.cursor()
 
+
     cur.execute("""
-        CREATE TABLE IF NOT EXISTS fahrzeug (
+        CREATE TABLE IF NOT EXISTS fahrzeuge (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            code TEXT UNIQUE NOT NULL,
-            name TEXT NOT NULL
+            rufname TEXT UNIQUE NOT NULL
         )
     """)
 
     cur.execute("""
         CREATE TABLE IF NOT EXISTS kisten (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            code TEXT UNIQUE NOT NULL,
             fahrzeug_id INTEGER NOT NULL,
+            nummer TEXT NOT NULL,
             name TEXT NOT NULL,
             letzter_check TEXT,
-            FOREIGN KEY (fahrzeug_id) REFERENCES fahrzeug(id) ON DELETE CASCADE
+            UNIQUE (fahrzeug_id, nummer),
+            FOREIGN KEY (fahrzeug_id) REFERENCES fahrzeuge(id) ON DELETE CASCADE
         )
     """)
 
     cur.execute("""
-        CREATE TABLE IF NOT EXISTS items (
+        CREATE TABLE IF NOT EXISTS material (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             kisten_id INTEGER NOT NULL,
             name TEXT NOT NULL,
@@ -44,43 +42,59 @@ def init_db() -> None:
             anzahl_soll INTEGER NOT NULL CHECK (anzahl_soll >= 0),
             anzahl_ist INTEGER NOT NULL CHECK (anzahl_ist >= 0),
             ablauf_datum TEXT,
-            bund INTEGER NOT NULL DEFAULT 0 CHECK (bund IN (0, 1)),
+            bund INTEGER NOT NULL CHECK (bund IN (0, 1)),
             UNIQUE (kisten_id, name),
             FOREIGN KEY (kisten_id) REFERENCES kisten(id) ON DELETE CASCADE
         )
     """)
 
-    cur.execute("""
-        CREATE TABLE IF NOT EXISTS check_log (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            zeitstempel TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
-            helfer TEXT,
-            kisten_id INTEGER NOT NULL,
-            item_id INTEGER,
-            alt_ist INTEGER,
-            neu_ist INTEGER,
-            notiz TEXT,
-            FOREIGN KEY (kisten_id) REFERENCES kisten(id) ON DELETE CASCADE,
-            FOREIGN KEY (item_id) REFERENCES items(id) ON DELETE SET NULL
-        )
-    """)
-
-    # 1. Fahrzeuge anlegen
+    # Fahrzeuge anlegen
     fahrzeuge = [
-        ("GWSAN1", "49-96-1"),
-        ("GWSAN2", "49-96-12"),
-        ("MTW8", "49-17-8"),
-        ("ELW1", "49-11-1"),
+        ("49-96-1",),
+        ("49-96-2",),
+        ("49-17-8",),
+        ("49-11-1",),
+    ]
+
+    cur.executemany(
+        "INSERT OR IGNORE INTO fahrzeuge (rufname) VALUES (?)",
+        fahrzeuge,
+    )
+
+    # Beispiel Kisten anlegen
+    cur.execute("SELECT id, rufname FROM fahrzeuge")
+    fahrzeug_ids = {rufname: id for id, rufname in cur.fetchall()}
+
+    kisten = [
+        (fahrzeug_ids["49-96-1"], "K01", "Beatmung A", None),
+        (fahrzeug_ids["49-96-1"], "K02", "Infusionsstative", None),
+        (fahrzeug_ids["49-96-2"], "K01", "Beatmung A", None),
+        (fahrzeug_ids["49-96-2"], "K02", "Infusionsstative", None),
+        (fahrzeug_ids["49-17-8"], "R1", "San-Rucksack", None),
     ]
     cur.executemany(
-        "INSERT OR IGNORE INTO fahrzeug (code, name) VALUES (?, ?)",
-        fahrzeuge,
+        "INSERT OR IGNORE INTO kisten (fahrzeug_id, nummer, name, letzter_check) VALUES (?, ?, ?, ?)",
+        kisten,
+    )
+
+    # Beispiel Material Anlegen
+    cur.execute("SELECT kisten.id, fahrzeuge.rufname, kisten.nummer FROM kisten JOIN fahrzeuge ON kisten.fahrzeug_id = fahrzeuge.id")
+    kisten_ids = {(rufname, nummer): kisten_id for kisten_id, rufname, nummer in cur.fetchall()
+    }
+
+    items = [
+        (kisten_ids[("49-96-1", "K02")], "Infusionsstativ", "Stück", 10, 10, None, 1),
+        (kisten_ids[("49-96-2", "K02")], "Infusionsstativ", "Stück", 10, 10, None, 1),
+    ]
+
+    cur.executemany(
+        "INSERT OR IGNORE INTO material (kisten_id, name, einheit, anzahl_soll, anzahl_ist, ablauf_datum, bund) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        items,
     )
 
     conn.commit()
     conn.close()
     print(f"Datenbank bereit unter: {DB_PATH}")
-
 
 if __name__ == "__main__":
     init_db()

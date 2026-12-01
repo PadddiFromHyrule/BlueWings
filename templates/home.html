@@ -1,0 +1,22 @@
+{% extends 'layout.html' %}
+
+{% block body %}
+<h1>Schmetterlings-Materialverwaltung</h1>
+
+<table>
+    <thead>
+        <tr>
+            <th>Fahrzeug</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for fahrzeug in fahrzeuge %}
+        <tr>
+            <td><a href="/{{ fahrzeug[0] }}">{{ fahrzeug[0] }}</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+
+
+</table>
+{% endblock %}

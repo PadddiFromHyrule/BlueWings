@@ -1,5 +1,4 @@
 import sqlite3
-import pandas as pd
 import datetime as dt
 from pathlib import Path
 from flask import Flask, render_template, request
@@ -52,9 +51,9 @@ def zeige_fahrzeuge():
     cur.execute("SELECT rufname FROM fahrzeuge")
     ergebnis = cur.fetchall()
     conn.close()
-    return ergebnis
+    return render_template("home.html", fahrzeuge=ergebnis) 
 
-@app.route("/<fahrzeug>/kisten")
+@app.route("/<fahrzeug>")
 def zeige_kisten_fahrzeug(fahrzeug):
     conn = get_connection()
     cur = conn.cursor()
@@ -82,7 +81,7 @@ def zeige_kisten_inhalt(fahrzeug, kiste):
     (fahrzeug, kiste,))
     ergebnis = cur.fetchall()
     conn.close()
-    return ergebnis   
+    return render_template("material.html", items=ergebnis, kiste=kiste, fahrzeug=fahrzeug)   
 
 @app.route("/material")
 def zeige_material():
@@ -95,15 +94,6 @@ def zeige_material():
     conn.close()
     return ergebnis
 
-
-@app.route("/hello")
-def hello():
-    name = request.args.get("name", "Flask")
-    return f"Hello, {name}!"
-
-print(zeige_kisten())
-kisten = pd.DataFrame(zeige_kisten(),columns=['Rufname', 'Kisten-Nummer', 'Kisten-Name', 'Letzter Check'])
-print(kisten)
 
 if __name__ == "__main__":
     app.run()
