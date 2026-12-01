@@ -1,0 +1,40 @@
+{% extends 'layout.html' %}
+
+{% block body %}
+<h1>Kisten-Übersicht</h1>
+<a href="/">Fahrzeug-Übersicht</a> &nbsp; <a href="/material">Material-Übersicht</a>
+<h2>Neue Kiste anlegen</h2>
+<form action="{{ url_for("zeige_kisten") }}" method="post">
+<label for="rufname">Fahrzeug:</label>
+<input type="text" id="rufname" name="rufname" placeholder="49-XX-X">
+<label for="Nummer">Kisten-Nummer:</label>
+<input type="text" id="nummer" name="nummer" placeholder="KXX">
+<label for="Name">Kisten-Name:</label>
+<input type="text" id="name" name="name" placeholder="Beatmung B">
+<label for="letzter_check:">Letzter Check:</label>
+<input type="text" id="letzter_check" name="letzter_check" placeholder="01.01.1999">
+<button type="submit">Kiste anlegen!</button>
+<h2>Liste aller Kisten</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Rufname</th>
+            <th>Nummer</th>
+            <th>Name</th>
+            <th>Letzter Check</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for kiste in kisten %}
+        <tr>
+            <td><a href="/{{ kiste[0] }}">{{ kiste[0] }}</a></td>
+            <td><a href="/{{ kiste[0] }}/{{ kiste[1] }}">{{ kiste[1] }}</a></td>
+            <td>{{ kiste[2] }}</td>
+            <td>{{ kiste[3] }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+
+
+</table>
+{% endblock %}

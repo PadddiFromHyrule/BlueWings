@@ -2,24 +2,50 @@
 
 {% block body %}
 <h1>Material von {{ kiste }} in {{ fahrzeug }}</h1>
+<a href="/">Fahrzeug-Übersicht</a> &nbsp; <a href="/{{ fahrzeug }}">Zurück zu {{ fahrzeug }}</a>
+<h2>Neues Material anlegen</h2>
+<form action="{{ url_for("zeige_kisten_inhalt", fahrzeug=fahrzeug, kiste=kiste) }}" method="post">
+<p>
+    <label for="Name">Material:</label>
+    <input type="text" id="name" name="name" placeholder="Beckenschlinge">
+    <label for="anzahl_soll">Soll:</label>
+    <input type="text" id="anzahl_soll" name="anzahl_soll" placeholder="1">
+    <label for="anzahl_ist">Ist:</label>
+    <input type="text" id="anzahl_ist" name="anzahl_ist" placeholder="1">
+</p>
+<p>
 
+    <label for="einheit">Einheit:</label>
+    <input type="text" id="einheit" name="einheit" placeholder="Stück / Liter / Packung">
+    <label for="ablauf_datum">Ablaufdatum:</label>
+    <input type="text" id="ablauf_datum" name="ablauf_datum" placeholder="01.01.1999">
+    <label for="ort">Ort in Kiste:</label>
+    <input type="text" id="ort" name="ort" placeholder="Modultasche Blau">
+    <label for="bund">BUND-Material?</label>
+    <input type="text" id="bund" name="bund" placeholder="0 = nein, 1 = ja">
+</p>
+<button type="submit">Material anlegen!</button>
+
+
+<h2>Inhalt der Kiste</h2>
 <table>
     <thead>
         <tr>
             <th>Rufname</th>
-            <th>Nummer</th>
+            <th>Kiste</th>
             <th>Name</th>
             <th>Einheit</th>
             <th>Soll</th>
             <th>Ist</th>
             <th>Ablaufdatum</th>
+            <th>Ort</th>
             <th>Bund</th>
         </tr>
     </thead>
     <tbody>
         {% for item in items %}
         <tr>
-            <td>{{ item[0] }}</td>
+            <td><a href="/{{ item[0] }}">{{ item[0] }}</a></td>
             <td>{{ item[1] }}</td>
             <td>{{ item[2] }}</td>
             <td>{{ item[3] }}</td>
@@ -27,6 +53,7 @@
             <td>{{ item[5] }}</td>
             <td>{{ item[6] }}</td>
             <td>{{ item[7] }}</td>
+            <td>{{ item[8] }}</td>
         </tr>
         {% endfor %}
     </tbody>

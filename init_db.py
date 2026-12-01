@@ -42,6 +42,7 @@ def init_db():
             anzahl_soll INTEGER NOT NULL CHECK (anzahl_soll >= 0),
             anzahl_ist INTEGER NOT NULL CHECK (anzahl_ist >= 0),
             ablauf_datum TEXT,
+            ort TEXT,
             bund INTEGER NOT NULL CHECK (bund IN (0, 1)),
             UNIQUE (kisten_id, name),
             FOREIGN KEY (kisten_id) REFERENCES kisten(id) ON DELETE CASCADE
