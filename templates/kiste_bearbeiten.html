@@ -1,0 +1,16 @@
+{% extends 'layout.html' %}
+
+{% block body %}
+<h1>Bearbeiten von {{ Kiste }} in {{ fahrzeug }}</h1>
+<a href="/">Fahrzeug-Übersicht</a> &nbsp; <a href="/{{ fahrzeug }}/{{ kiste }}">Zurück zu {{ kiste }} von {{ fahrzeug }}</a>
+<h2>Daten bearbeiten</h2>
+<form action="{{ url_for("kiste_edit", fahrzeug=fahrzeug, kiste=kiste) }}" method="post">
+<label for="Nummer">Kisten-Nummer:</label>
+<input type="text" id="nummer" name="nummer" value="{{ kisten_daten[0] }}">
+<label for="Name">Kisten-Name:</label>
+<input type="text" id="name" name="name" value="{{ kisten_daten[1] }}">
+<label for="letzter_check:">Letzter Check:</label>
+<input type="date" id="letzter_check" name="letzter_check" value="{{ kisten_daten[2] }}">
+<button type="submit">Daten speichern!</button>
+
+{% endblock %}

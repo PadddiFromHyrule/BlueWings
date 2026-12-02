@@ -1,0 +1,29 @@
+{% extends 'layout.html' %}
+
+{% block body %}
+<h1>Bearbeiten von {{ material }} in {{ kiste }} von {{ fahrzeug }}</h1>
+<a href="/">Fahrzeug-Übersicht</a> &nbsp; <a href="/{{ fahrzeug }}/{{ kiste }}">Zurück zu {{ kiste }} von{{ fahrzeug }}</a>
+<h2>Daten bearbeiten</h2>
+<form action="{{ url_for("material_edit", fahrzeug=fahrzeug, kiste=kiste, material=material) }}" method="post">
+<p>
+    <label for="Name">Material:</label>
+    <input type="text" id="name" name="name" value="{{ material_daten[0] }}">
+    <label for="anzahl_soll">Soll:</label>
+    <input type="text" id="anzahl_soll" name="anzahl_soll" value="{{ material_daten[2] }}">
+    <label for="anzahl_ist">Ist:</label>
+    <input type="text" id="anzahl_ist" name="anzahl_ist" value="{{ material_daten[3] }}">
+</p>
+<p>
+
+    <label for="einheit">Einheit:</label>
+    <input type="text" id="einheit" name="einheit" value="{{ material_daten[1] }}">
+    <label for="ablauf_datum">Ablaufdatum:</label>
+    <input type="date" id="ablauf_datum" name="ablauf_datum" value="{{ material_daten[4] }}">
+    <label for="ort">Ort in Kiste:</label>
+    <input type="text" id="ort" name="ort" value="{{ material_daten[5] }}">
+    <label for="bund">BUND-Material?</label>
+    <input type="checkbox" id="bund" name="bund" {% if material_daten[6] == 1 %}checked{% endif %}>
+</p>
+<button type="submit">Daten speichern!</button>
+
+{% endblock %}

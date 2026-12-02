@@ -33,7 +33,8 @@
             <td class="{% if item[5] < item[4] %}rot{% endif %}">{{ item[5] }}</td>
             <td>{{ item[6] }}</td>
             <td>{{ item[7] }}</td>
-            <td>{{ item[8] }}</td>
+            <td>{% if item[8] == 1 %}✅{% else %}❌{% endif %}</td>
+            <td><a href="/{{ item[0] }}/{{ item[1] }}/{{ item[2] }}/bearbeiten">🖉</a></td>
         </tr>
         {% endfor %}
     </tbody>

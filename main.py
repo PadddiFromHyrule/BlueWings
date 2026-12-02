@@ -23,6 +23,26 @@ def kiste_neu(rufname, nummer, name, letzter_check=None):
     conn.commit()
     conn.close()
 
+def kiste_bearbeiten(rufname, nummer, neue_nummer, neuer_name, neuer_check=None):
+    conn = get_connection()
+    cur = conn.cursor()
+
+    cur.execute("SELECT kisten.id, fahrzeuge.rufname, kisten.nummer FROM kisten JOIN fahrzeuge ON kisten.fahrzeug_id = fahrzeuge.id")
+    kisten_ids = {(rufname, nummer): kisten_id for kisten_id, rufname, nummer in cur.fetchall()
+    }
+
+    cur.execute(
+        """
+        UPDATE kisten
+        SET nummer = ?, name = ?, letzter_check = ?
+        WHERE id = ?
+        """,
+        (neue_nummer, neuer_name, neuer_check, kisten_ids[rufname, nummer]),
+    )
+    
+    conn.commit()
+    conn.close()
+
 def material_neu(rufname, kisten_nummer, name, anzahl_soll, anzahl_ist, ablauf_datum, ort=None, einheit="Stück", bund=0):
     conn = get_connection()
     cur = conn.cursor()
@@ -34,6 +54,26 @@ def material_neu(rufname, kisten_nummer, name, anzahl_soll, anzahl_ist, ablauf_d
     cur.execute(
         "INSERT OR IGNORE INTO material (kisten_id, name, einheit, anzahl_soll, anzahl_ist, ablauf_datum, ort, bund) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
          (kisten_ids[(rufname, kisten_nummer)], name, einheit, anzahl_soll, anzahl_ist, ablauf_datum, ort, bund),
+    )
+    
+    conn.commit()
+    conn.close()
+
+def material_bearbeiten(rufname, kisten_nummer, name, neuer_name, neue_anzahl_soll, neue_anzahl_ist, neues_ablauf_datum, neuer_ort, neue_einheit, neu_bund):
+    conn = get_connection()
+    cur = conn.cursor()
+
+    cur.execute("SELECT material.id, fahrzeuge.rufname, kisten.nummer, material.name FROM material JOIN kisten ON material.kisten_id = kisten.id JOIN fahrzeuge ON kisten.fahrzeug_id = fahrzeuge.id")
+    material_ids = {(rufname, nummer, name): material_id for material_id, rufname, nummer, name in cur.fetchall()
+    }
+
+    cur.execute(
+        """
+        UPDATE material
+        SET name = ?, anzahl_soll = ?, anzahl_ist = ?, ablauf_datum = ?, ort = ?, einheit = ?, bund = ?
+        WHERE id = ?
+        """,
+        (neuer_name, neue_anzahl_soll, neue_anzahl_ist, neues_ablauf_datum, neuer_ort, neue_einheit, neu_bund, material_ids[rufname, kisten_nummer, name]),
     )
     
     conn.commit()
@@ -78,6 +118,35 @@ def kiste_anlegen(fahrzeug):
         return redirect(url_for("zeige_kisten_fahrzeug", fahrzeug=fahrzeug))
     return render_template("kiste_neu.html", fahrzeug=fahrzeug) 
 
+@app.route("/<fahrzeug>/<kiste>/bearbeiten", methods=["GET", "POST"])
+def kiste_edit(fahrzeug, kiste):
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute(
+        """
+        SELECT kisten.nummer, kisten.name, kisten.letzter_check
+        FROM kisten
+        JOIN fahrzeuge ON kisten.fahrzeug_id = fahrzeuge.id
+        WHERE fahrzeuge.rufname = ? AND kisten.nummer = ?
+        """,
+        (fahrzeug, kiste),
+    )
+    kisten_daten = cur.fetchone()
+    conn.close()
+
+    if request.method == "POST":
+        rufname = fahrzeug
+        nummer = kiste
+        neue_nummer = request.form.get("nummer")
+        neuer_name = request.form.get("name")
+        neuer_check = request.form.get("letzter_check")
+        if neuer_check == "":
+            neuer_check = None
+        kiste_bearbeiten(rufname, nummer, neue_nummer, neuer_name, neuer_check)
+
+        return redirect(url_for("zeige_kisten_fahrzeug", fahrzeug=fahrzeug))
+    return render_template("kiste_bearbeiten.html", fahrzeug=fahrzeug, kiste=kiste, kisten_daten=kisten_daten) 
+
 @app.route("/<fahrzeug>/<kiste>")
 def zeige_kisten_inhalt(fahrzeug, kiste):
     conn = get_connection()
@@ -107,6 +176,10 @@ def material_anlegen(fahrzeug, kiste):
         ablauf_datum = request.form.get("ablauf_datum")
         ort = request.form.get("ort")
         bund = request.form.get("bund")
+        if bund == "on":
+            bund = 1
+        else:
+            bund = 0
         if einheit == "":
             einheit = "Stück"
         if ablauf_datum == "":
@@ -117,6 +190,48 @@ def material_anlegen(fahrzeug, kiste):
 
         return redirect(url_for("zeige_kisten_inhalt", fahrzeug=fahrzeug, kiste=kiste))
     return render_template("material_neu.html", fahrzeug=fahrzeug, kiste=kiste) 
+
+@app.route("/<fahrzeug>/<kiste>/<material>/bearbeiten", methods=["GET", "POST"])
+def material_edit(fahrzeug, kiste, material):
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute(
+        """
+        SELECT material.name, material.einheit, material.anzahl_soll, material.anzahl_ist, material.ablauf_datum, material.ort, material.bund 
+        FROM material 
+        JOIN kisten ON material.kisten_id = kisten.id 
+        JOIN fahrzeuge ON kisten.fahrzeug_id = fahrzeuge.id 
+        WHERE fahrzeuge.rufname = ? AND kisten.nummer = ? AND material.name = ?
+        """,
+        (fahrzeug, kiste, material),
+    )
+    material_daten = cur.fetchone()
+    conn.close()
+
+    if request.method == "POST":
+        rufname = fahrzeug
+        nummer = kiste
+        neuer_name = request.form.get("name")
+        neue_anzahl_soll = request.form.get("anzahl_soll")
+        neue_anzahl_ist = request.form.get("anzahl_ist")
+        neue_einheit = request.form.get("einheit")
+        neues_ablauf_datum = request.form.get("ablauf_datum")
+        neuer_ort = request.form.get("ort")
+        neu_bund = request.form.get("bund")
+        if neu_bund == "on":
+            neu_bund = 1
+        else:
+            neu_bund = 0
+        if neue_einheit == "":
+            neue_einheit = "Stück"
+        if neues_ablauf_datum == "":
+            neues_ablauf_datum = None
+        if neuer_ort == "":
+            neuer_ort = None
+        material_bearbeiten(rufname, nummer, material, neuer_name, neue_anzahl_soll, neue_anzahl_ist, neues_ablauf_datum, neuer_ort, neue_einheit, neu_bund)
+
+        return redirect(url_for("zeige_kisten_inhalt", fahrzeug=fahrzeug, kiste=kiste))
+    return render_template("material_bearbeiten.html", fahrzeug=fahrzeug, kiste=kiste, material=material, material_daten=material_daten) 
 
 @app.route("/kisten")
 def zeige_kisten():
@@ -152,7 +267,7 @@ def zeige_material_fehlt():
     conn.close()
     return render_template("material_übersicht.html", items=ergebnis, titel="Fehlendes Material")
 
-
 if __name__ == "__main__":
     app.run()
+
 

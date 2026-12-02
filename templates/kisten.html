@@ -12,7 +12,7 @@
             <th>Rufname</th>
             <th>Kiste</th>
             <th>Name</th>
-            <th>Letzter Check</th>
+            <th>Letzter Check</th>            
         </tr>
     </thead>
     <tbody>
@@ -22,6 +22,7 @@
             <td><a href="/{{ kiste[0] }}/{{ kiste[1] }}">{{ kiste[1] }}</a></td>
             <td>{{ kiste[2] }}</td>
             <td>{{ kiste[3] }}</td>
+            <td><a href="/{{ kiste[0] }}/{{ kiste[1] }}/bearbeiten">🖉</a></td>
         </tr>
         {% endfor %}
     </tbody>
