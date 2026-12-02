@@ -1,11 +1,12 @@
 import datetime as dt
 from pathlib import Path
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, redirect, url_for
 
-from init_db import get_connection
+from init_db import get_connection, init_db
 
 DB_PATH = Path(__file__).parent / "gwsan.db"
 
+init_db()
 
 def kiste_neu(rufname, nummer, name, letzter_check=None):
     conn = get_connection()
@@ -49,17 +50,8 @@ def zeige_fahrzeuge():
     conn.close()
     return render_template("home.html", fahrzeuge=ergebnis) 
 
-@app.route("/<fahrzeug>", methods=["GET", "POST"])
+@app.route("/<fahrzeug>")
 def zeige_kisten_fahrzeug(fahrzeug):
-    
-    if request.method == "POST":
-        nummer = request.form.get("nummer")
-        name = request.form.get("name")
-        letzter_check = request.form.get("letzter_check")
-        if letzter_check == "":
-            letzter_check = None
-        kiste_neu(fahrzeug, nummer, name, letzter_check)
-
     conn = get_connection()
     cur = conn.cursor()
     cur.execute("""SELECT fahrzeuge.rufname, kisten.nummer, kisten.name, kisten.letzter_check 
@@ -72,9 +64,39 @@ def zeige_kisten_fahrzeug(fahrzeug):
     conn.close()
     return render_template("kisten.html", kisten=ergebnis, fahrzeug=fahrzeug)   
 
-@app.route("/<fahrzeug>/<kiste>", methods=["GET", "POST"])
-def zeige_kisten_inhalt(fahrzeug, kiste):
+@app.route("/<fahrzeug>/kiste_neu", methods=["GET", "POST"])
+def kiste_anlegen(fahrzeug):
+    
+    if request.method == "POST":
+        nummer = request.form.get("nummer")
+        name = request.form.get("name")
+        letzter_check = request.form.get("letzter_check")
+        if letzter_check == "":
+            letzter_check = None
+        kiste_neu(fahrzeug, nummer, name, letzter_check)
 
+        return redirect(url_for("zeige_kisten_fahrzeug", fahrzeug=fahrzeug))
+    return render_template("kiste_neu.html", fahrzeug=fahrzeug) 
+
+@app.route("/<fahrzeug>/<kiste>")
+def zeige_kisten_inhalt(fahrzeug, kiste):
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("""
+        SELECT fahrzeuge.rufname, kisten.nummer, material.name, material.einheit, material.anzahl_soll, material.anzahl_ist, material.ablauf_datum, material.ort, material.bund 
+        FROM material 
+        JOIN kisten ON material.kisten_id = kisten.id 
+        JOIN fahrzeuge ON kisten.fahrzeug_id = fahrzeuge.id 
+        WHERE fahrzeuge.rufname = ? AND kisten.nummer = ?
+        ORDER BY material.ort""",
+    (fahrzeug, kiste,))
+    ergebnis = cur.fetchall()
+    conn.close()
+    return render_template("material.html", items=ergebnis, kiste=kiste, fahrzeug=fahrzeug)   
+
+@app.route("/<fahrzeug>/<kiste>/material_neu", methods=["GET", "POST"])
+def material_anlegen(fahrzeug, kiste):
+    
     if request.method == "POST":
         rufname = fahrzeug
         nummer = kiste
@@ -93,33 +115,11 @@ def zeige_kisten_inhalt(fahrzeug, kiste):
             ort = None
         material_neu(rufname, nummer, name, anzahl_soll, anzahl_ist, ablauf_datum, ort, einheit, bund)
 
+        return redirect(url_for("zeige_kisten_inhalt", fahrzeug=fahrzeug, kiste=kiste))
+    return render_template("material_neu.html", fahrzeug=fahrzeug, kiste=kiste) 
 
-    conn = get_connection()
-    cur = conn.cursor()
-    cur.execute("""
-        SELECT fahrzeuge.rufname, kisten.nummer, material.name, material.einheit, material.anzahl_soll, material.anzahl_ist, material.ablauf_datum, material.ort, material.bund 
-        FROM material 
-        JOIN kisten ON material.kisten_id = kisten.id 
-        JOIN fahrzeuge ON kisten.fahrzeug_id = fahrzeuge.id 
-        WHERE fahrzeuge.rufname = ? AND kisten.nummer = ?
-        ORDER BY material.ort""",
-    (fahrzeug, kiste,))
-    ergebnis = cur.fetchall()
-    conn.close()
-    return render_template("material.html", items=ergebnis, kiste=kiste, fahrzeug=fahrzeug)   
-
-@app.route("/kisten", methods=["GET", "POST"])
+@app.route("/kisten")
 def zeige_kisten():
-
-    if request.method == "POST":
-        rufname = request.form.get("rufname")
-        nummer = request.form.get("nummer")
-        name = request.form.get("name")
-        letzter_check = request.form.get("letzter_check")
-        if letzter_check == "":
-            letzter_check = None
-        kiste_neu(rufname, nummer, name, letzter_check)
- 
     conn = get_connection()
     cur = conn.cursor()
     cur.execute("""SELECT fahrzeuge.rufname, kisten.nummer, kisten.name, kisten.letzter_check 
@@ -130,28 +130,8 @@ def zeige_kisten():
     conn.close()
     return render_template("kisten_übersicht.html", kisten=ergebnis)
 
-@app.route("/material", methods=["GET", "POST"])
+@app.route("/material")
 def zeige_material():
-
-    if request.method == "POST":
-        rufname = request.form.get("rufname")
-        nummer = request.form.get("nummer")
-        name = request.form.get("name")
-        anzahl_soll = request.form.get("anzahl_soll")
-        anzahl_ist = request.form.get("anzahl_ist")
-        einheit = request.form.get("einheit")
-        ablauf_datum = request.form.get("ablauf_datum")
-        ort = request.form.get("ort")
-        bund = request.form.get("bund")
-        if einheit == "":
-            einheit = "Stück"
-        if ablauf_datum == "":
-            ablauf_datum = None
-        if ort == "":
-            ort = None
-        material_neu(rufname, nummer, name, anzahl_soll, anzahl_ist, ablauf_datum, ort, einheit, bund)
-
-
     conn = get_connection()
     cur = conn.cursor()
     cur.execute("""

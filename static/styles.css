@@ -12,3 +12,7 @@ table {
     margin-left: auto;
     margin-right: auto;
 }
+.rot {
+    color: red;
+    font-weight: bold;
+}

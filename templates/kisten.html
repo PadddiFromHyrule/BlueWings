@@ -4,14 +4,7 @@
 <h1>Kisten von {{ fahrzeug }}</h1>
 <a href="/">Fahrzeug-Übersicht</a>
 <h2>Neue Kiste anlegen</h2>
-<form action="{{ url_for("zeige_kisten_fahrzeug", fahrzeug=fahrzeug) }}" method="post">
-<label for="Nummer">Kisten-Nummer:</label>
-<input type="text" id="nummer" name="nummer" placeholder="KXX">
-<label for="Name">Kisten-Name:</label>
-<input type="text" id="name" name="name" placeholder="Beatmung B">
-<label for="letzter_check:">Letzter Check:</label>
-<input type="text" id="letzter_check" name="letzter_check" placeholder="01.01.1999">
-<button type="submit">Kiste anlegen!</button>
+<a href="/{{ fahrzeug }}/kiste_neu">Kiste anlegen</a>
 <h2>Liste der Kisten</h2>
 <table>
     <thead>
