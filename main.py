@@ -1,5 +1,6 @@
-import datetime as dt
+from datetime import datetime, date
 from pathlib import Path
+from urllib.parse import quote, unquote
 from flask import Flask, render_template, request, redirect, url_for
 
 from init_db import get_connection, init_db
@@ -101,6 +102,8 @@ def zeige_kisten_fahrzeug(fahrzeug):
                 ORDER BY kisten.nummer""", 
                 (fahrzeug,))
     ergebnis = cur.fetchall()
+
+
     conn.close()
     return render_template("kisten.html", kisten=ergebnis, fahrzeug=fahrzeug)   
 
@@ -157,11 +160,19 @@ def zeige_kisten_inhalt(fahrzeug, kiste):
         JOIN kisten ON material.kisten_id = kisten.id 
         JOIN fahrzeuge ON kisten.fahrzeug_id = fahrzeuge.id 
         WHERE fahrzeuge.rufname = ? AND kisten.nummer = ?
-        ORDER BY material.ort""",
+        ORDER BY material.ort, material.name""",
     (fahrzeug, kiste,))
     ergebnis = cur.fetchall()
+    
+    # Datum für Vergleich in Datumsformat umwandeln
+    items = []
+    for element in ergebnis:
+        element = list(element)
+        if element[6] is not None:
+            element[6] = datetime.strptime(element[6], "%Y-%m-%d").date()
+        items.append(element)
     conn.close()
-    return render_template("material.html", items=ergebnis, kiste=kiste, fahrzeug=fahrzeug)   
+    return render_template("material.html", items=items, kiste=kiste, fahrzeug=fahrzeug, heute=date.today())   
 
 @app.route("/<fahrzeug>/<kiste>/material_neu", methods=["GET", "POST"])
 def material_anlegen(fahrzeug, kiste):
@@ -191,7 +202,7 @@ def material_anlegen(fahrzeug, kiste):
         return redirect(url_for("zeige_kisten_inhalt", fahrzeug=fahrzeug, kiste=kiste))
     return render_template("material_neu.html", fahrzeug=fahrzeug, kiste=kiste) 
 
-@app.route("/<fahrzeug>/<kiste>/<material>/bearbeiten", methods=["GET", "POST"])
+@app.route("/<fahrzeug>/<kiste>/<path:material>/bearbeiten", methods=["GET", "POST"])
 def material_edit(fahrzeug, kiste, material):
     conn = get_connection()
     cur = conn.cursor()
@@ -226,7 +237,7 @@ def material_edit(fahrzeug, kiste, material):
             neue_einheit = "Stück"
         if neues_ablauf_datum == "":
             neues_ablauf_datum = None
-        if neuer_ort == "":
+        if neuer_ort == "" or neuer_ort == "None":
             neuer_ort = None
         material_bearbeiten(rufname, nummer, material, neuer_name, neue_anzahl_soll, neue_anzahl_ist, neues_ablauf_datum, neuer_ort, neue_einheit, neu_bund)
 
@@ -251,21 +262,37 @@ def zeige_material():
     cur = conn.cursor()
     cur.execute("""
     SELECT fahrzeuge.rufname, kisten.nummer, material.name, material.einheit, material.anzahl_soll, material.anzahl_ist, material.ablauf_datum, material.ort, material.bund 
-    FROM material JOIN kisten ON material.kisten_id = kisten.id JOIN fahrzeuge ON kisten.fahrzeug_id = fahrzeuge.id ORDER BY fahrzeuge.rufname, kisten.nummer, material.ort""")
+    FROM material JOIN kisten ON material.kisten_id = kisten.id JOIN fahrzeuge ON kisten.fahrzeug_id = fahrzeuge.id ORDER BY fahrzeuge.rufname, kisten.nummer, material.ort, material.name""")
     ergebnis = cur.fetchall()
+        # Datum für Vergleich in Datumsformat umwandeln
+    items = []
+    for element in ergebnis:
+        element = list(element)
+        if element[6] is not None:
+            element[6] = datetime.strptime(element[6], "%Y-%m-%d").date()
+        items.append(element)
     conn.close()
-    return render_template("material_übersicht.html", items=ergebnis, titel="Material-Übersicht")
+    return render_template("material_übersicht.html", items=items, titel="Material-Übersicht", heute=date.today())
 
-@app.route("/material/fehlt")
-def zeige_material_fehlt():
+@app.route("/material/probleme")
+def zeige_material_probleme():
     conn = get_connection()
     cur = conn.cursor()
+    heute = date.today().isoformat()
     cur.execute("""
     SELECT fahrzeuge.rufname, kisten.nummer, material.name, material.einheit, material.anzahl_soll, material.anzahl_ist, material.ablauf_datum, material.ort, material.bund 
-    FROM material JOIN kisten ON material.kisten_id = kisten.id JOIN fahrzeuge ON kisten.fahrzeug_id = fahrzeuge.id WHERE material.anzahl_ist < material.anzahl_soll""")
+    FROM material JOIN kisten ON material.kisten_id = kisten.id JOIN fahrzeuge ON kisten.fahrzeug_id = fahrzeuge.id WHERE material.anzahl_ist < material.anzahl_soll OR material.ablauf_datum < ?""",
+     (heute,))
     ergebnis = cur.fetchall()
+        # Datum für Vergleich in Datumsformat umwandeln
+    items = []
+    for element in ergebnis:
+        element = list(element)
+        if element[6] is not None:
+            element[6] = datetime.strptime(element[6], "%Y-%m-%d").date()
+        items.append(element)
     conn.close()
-    return render_template("material_übersicht.html", items=ergebnis, titel="Fehlendes Material")
+    return render_template("material_übersicht.html", items=items, titel="Material Probleme", heute=date.today())
 
 if __name__ == "__main__":
     app.run()

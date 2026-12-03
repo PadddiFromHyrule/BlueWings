@@ -2,9 +2,9 @@
 
 {% block body %}
 <h1>Kisten anlegen in {{ fahrzeug }}</h1>
-<a href="/">Fahrzeug-Übersicht</a> &nbsp; <a href="/{{ fahrzeug }}">Zurück zu {{ fahrzeug }}</a>
+<a href="/" class="btn">Fahrzeug-Übersicht</a> &nbsp; <a href="/{{ fahrzeug }}" class="btn">Zurück zu {{ fahrzeug }}</a>
 <h2>Neue Kiste anlegen</h2>
-<form action="{{ url_for("kiste_anlegen", fahrzeug=fahrzeug) }}" method="post">
+<form action="{{ url_for("kiste_anlegen", fahrzeug=fahrzeug) }}" method="post" class="form-card">
 <label for="Nummer">Kisten-Nummer:</label>
 <input type="text" id="nummer" name="nummer" placeholder="KXX">
 <label for="Name">Kisten-Name:</label>

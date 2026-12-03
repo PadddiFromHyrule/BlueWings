@@ -2,7 +2,7 @@
 
 {% block body %}
 <h1>{{ titel }}</h1>
-<a href="/">Fahrzeug-Übersicht</a> &nbsp; <a href="/kisten">Kisten-Übersicht</a>
+<a href="/" class="btn">Fahrzeug-Übersicht</a> &nbsp; <a href="/kisten" class="btn">Kisten-Übersicht</a>
 <h2>Gesamte Materialliste</h2>
 <table>
     <thead>
@@ -27,7 +27,7 @@
             <td>{{ item[3] }}</td>
             <td>{{ item[4] }}</td>
             <td class="{% if item[5] < item[4] %}rot{% endif %}">{{ item[5] }}</td>
-            <td>{{ item[6] }}</td>
+            <td class="{% if item[6] is not none and item[6] < heute %}rot{% endif %}">{% if item[6] is not none %}{{ item[6].strftime("%d.%m.%Y") }}{% else %}-{% endif %}</td>
             <td>{{ item[7] }}</td>
             <td>{% if item[8] == 1 %}✅{% else %}❌{% endif %}</td>
         </tr>

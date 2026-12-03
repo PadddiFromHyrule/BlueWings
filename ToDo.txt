@@ -1,6 +1,4 @@
-- Tabellen hübsch machen
 - In Kiste: Button für heute gecheckt + Name?
-- Formular zum editieren von Daten, Links in Tabelle
 - In Materialtabelle Ist (+/-) und Ablaufdatum in Tabelle möglich
 - Kennzeichnung für abgelaufenes Material
 - Tabelle für fehlendes und abgelaufenes Material

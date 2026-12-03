@@ -2,9 +2,9 @@
 
 {% block body %}
 <h1>Material anlegen in {{ kiste }} von {{ fahrzeug }}</h1>
-<a href="/">Fahrzeug-Übersicht</a> &nbsp; <a href="/{{ fahrzeug }}/{{ kiste }}">Zurück zu {{ kiste }} von{{ fahrzeug }}</a>
+<a href="/" class="btn">Fahrzeug-Übersicht</a> &nbsp; <a href="/{{ fahrzeug }}/{{ kiste }}" class="btn">Zurück zu {{ kiste }} von {{ fahrzeug }}</a>
 <h2>Neues Material anlegen</h2>
-<form action="{{ url_for("material_anlegen", fahrzeug=fahrzeug, kiste=kiste) }}" method="post">
+<form action="{{ url_for("material_anlegen", fahrzeug=fahrzeug, kiste=kiste) }}" method="post" class="form-card">
 <p>
     <label for="Name">Material:</label>
     <input type="text" id="name" name="name" placeholder="Beckenschlinge">

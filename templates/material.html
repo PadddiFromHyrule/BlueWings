@@ -2,9 +2,9 @@
 
 {% block body %}
 <h1>Material von {{ kiste }} in {{ fahrzeug }}</h1>
-<a href="/">Fahrzeug-Übersicht</a> &nbsp; <a href="/{{ fahrzeug }}">Zurück zu {{ fahrzeug }}</a>
+<a href="/" class="btn">Fahrzeug-Übersicht</a> &nbsp; <a href="/{{ fahrzeug }}" class="btn">Zurück zu {{ fahrzeug }}</a>
 <h2>Neues Material anlegen</h2>
-<a href="/{{ fahrzeug }}/{{ kiste }}/material_neu">Material anlegen</a>
+<a href="/{{ fahrzeug }}/{{ kiste }}/material_neu" class="btn">Material anlegen</a>
 
 
 <h2>Inhalt der Kiste</h2>
@@ -20,6 +20,7 @@
             <th>Ablaufdatum</th>
             <th>Ort</th>
             <th>Bund</th>
+            <th></th>
         </tr>
     </thead>
     <tbody>
@@ -31,10 +32,10 @@
             <td>{{ item[3] }}</td>
             <td>{{ item[4] }}</td>
             <td class="{% if item[5] < item[4] %}rot{% endif %}">{{ item[5] }}</td>
-            <td>{{ item[6] }}</td>
+            <td class="{% if item[6] is not none and item[6] < heute %}rot{% endif %}">{% if item[6] is not none %}{{ item[6].strftime("%d.%m.%Y") }}{% else %}-{% endif %}</td>
             <td>{{ item[7] }}</td>
             <td>{% if item[8] == 1 %}✅{% else %}❌{% endif %}</td>
-            <td><a href="/{{ item[0] }}/{{ item[1] }}/{{ item[2] }}/bearbeiten">🖉</a></td>
+            <td><a href="/{{ item[0] }}/{{ item[1] }}/{{ item[2] }}/bearbeiten">✎</a></td>
         </tr>
         {% endfor %}
     </tbody>

@@ -1,18 +1,88 @@
+body{text-align:center; /* Text zentrieren */
+font-family: "Segoe UI", Arial, sans-serif;} /* Schriftart ohne Serifen */
+
+table {
+    margin-left: auto; /* Abstand zum linken Rand automatisch */
+    margin-right: auto; /* Abstand zum rechten Rand automatisch */
+    border-collapse: separate; /* benachbarte Zelen werden nicht zusammengeführt */
+    border-spacing: 0; /* Abstand Text zum Rand der Zelle */
+    overflow: hidden; /* Ecken der Box werden versteckt */
+    border-radius: 12px; /* Kurvenradius der Tabellenbox */
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12); /* leichter Schatten hinter der Tabellenbox */
+}
 thead th {
-      background-color: #e13030; /* Grün für Tabellenkopf */
-    }
+    background-color: #e13030;
+    color: white;
+    padding: 10px; /* Abstand vom Text zu den Rändern */
+}
+tbody td {
+    padding: 8px 10px;
+}
 tbody tr:nth-child(odd) td {
       background-color: #f2f2f2; /* Hellgrauer Hintergrund für ungerade Zeilen */
     }
 tbody tr:nth-child(even) td {
       background-color: #ffffff; /* Weißer Hintergrund für gerade Zeilen */
 }
-body{text-align:center}
-table {
-    margin-left: auto;
-    margin-right: auto;
-}
+
+
 .rot {
     color: red;
     font-weight: bold;
+}
+
+.btn {
+  background-color: #0078D4;
+  color: white;
+  padding: 10px 20px;
+  text-decoration: none;
+  border-radius: 5px;
+}
+
+.btn-abstand {
+    display: inline-block;
+    margin-top: 10px;
+}
+
+.form-card {
+    width: 400px;
+    margin: 20px auto;
+    padding: 20px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    text-align: left;
+}
+
+.form-card label {
+    display: block;
+    margin-top: 12px;
+    margin-bottom: 4px;
+    font-weight: bold;
+}
+
+.form-card input {
+    width: 100%;
+    padding: 10px;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.form-card button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 12px;
+    background: #e13030;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.form-card input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #e13030;
+    cursor: pointer;
 }

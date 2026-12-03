@@ -2,9 +2,9 @@
 
 {% block body %}
 <h1>Kisten von {{ fahrzeug }}</h1>
-<a href="/">Fahrzeug-Übersicht</a>
+<a href="/" class="btn">Fahrzeug-Übersicht</a>
 <h2>Neue Kiste anlegen</h2>
-<a href="/{{ fahrzeug }}/kiste_neu">Kiste anlegen</a>
+<a href="/{{ fahrzeug }}/kiste_neu" class="btn">Kiste anlegen</a>
 <h2>Liste der Kisten</h2>
 <table>
     <thead>
@@ -12,7 +12,8 @@
             <th>Rufname</th>
             <th>Kiste</th>
             <th>Name</th>
-            <th>Letzter Check</th>            
+            <th>Letzter Check</th> 
+            <th></th>           
         </tr>
     </thead>
     <tbody>
@@ -22,7 +23,7 @@
             <td><a href="/{{ kiste[0] }}/{{ kiste[1] }}">{{ kiste[1] }}</a></td>
             <td>{{ kiste[2] }}</td>
             <td>{{ kiste[3] }}</td>
-            <td><a href="/{{ kiste[0] }}/{{ kiste[1] }}/bearbeiten">🖉</a></td>
+            <td><a href="/{{ kiste[0] }}/{{ kiste[1] }}/bearbeiten">✎</a></td>
         </tr>
         {% endfor %}
     </tbody>
