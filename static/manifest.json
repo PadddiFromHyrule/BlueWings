@@ -1,0 +1,22 @@
+{
+  "name": "BlueWings",
+  "short_name": "BlueWings",
+  "description": "Materialverwaltung für Schmetterlinge",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1e293b",
+  "icons": [
+    {
+      "src": "/static/butterfly_192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/static/butterfly.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

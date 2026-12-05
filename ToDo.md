@@ -8,6 +8,7 @@
 - QR-Code Export
 - Login-Seite/Passwort-Schutz
 - Web-App auf Smartphones
+- Fehlermeldungen
 ## Ideen
 - Filter in Tabellen
 - Benachrichtigungen bei ablaufenden Material

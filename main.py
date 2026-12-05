@@ -1,6 +1,6 @@
 from datetime import datetime, date
 from pathlib import Path
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, send_from_directory
 
 from init_db import get_connection, init_db
 import db
@@ -18,6 +18,11 @@ def zeige_fahrzeuge():
     ergebnis = cur.fetchall()
     conn.close()
     return render_template("home.html", fahrzeuge=ergebnis) 
+
+# Web-App
+@app.route("/sw.js")
+def service_worker():
+    return send_from_directory(".", "sw.js", mimetype="application/javascript")
 
 @app.route("/<fahrzeug>")
 def zeige_kisten_fahrzeug(fahrzeug):
