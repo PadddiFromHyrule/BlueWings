@@ -2,7 +2,7 @@
 
 {% block body %}
 <h1>Kisten von {{ fahrzeug }}</h1>
-<a href="/" class="btn">Fahrzeug-Übersicht</a>
+<a href="/" class="btn">Fahrzeug-Übersicht</a> &nbsp; <a href="/{{ fahrzeug}}/probleme" class="btn">Probleme von {{ fahrzeug }}</a>
 <h2>Neue Kiste anlegen</h2>
 <a href="/{{ fahrzeug }}/kiste_neu" class="btn">Kiste anlegen</a>
 <h2>Liste der Kisten</h2>

@@ -101,3 +101,20 @@ tbody tr:nth-child(even) td {
     outline: none;
     border-color: #e13030;
 }
+
+.footer-leiste {
+    margin-top: 32px;
+    padding: 16px 12px;
+    border-top: 1px solid #e0e0e0;
+    font-size: 0.9rem;
+    color: #555555;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.footer-leiste a {
+    color: #0078D4;
+    text-decoration: none;
+}

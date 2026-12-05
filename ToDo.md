@@ -3,7 +3,6 @@
 - Für Kisten: Button für heute gecheckt
 - Materialtabelle Ist (+/-)-Button 
 - Anzeige von bald ablaufendem Material
-- Fehlendes und abgelaufenes Material pro Kiste/Auto
 - Export (pdf/mail)
 - QR-Code Export
 - Login-Seite/Passwort-Schutz
@@ -11,7 +10,6 @@
 ## Ideen
 - Benachrichtigungen bei ablaufenden Material
 # Design
-- Link zu GitHub
 - Versionsnummer
 - Tabellen auf Handy schicker
 # Sonstiges

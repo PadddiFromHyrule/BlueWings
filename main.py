@@ -41,6 +41,22 @@ def zeige_kisten_fahrzeug(fahrzeug):
     conn.close()
     return render_template("kisten.html", kisten=ergebnis, fahrzeug=fahrzeug)   
 
+@app.route("/<fahrzeug>/probleme")
+def zeige_fahrzeug_probleme(fahrzeug):
+    conn = get_connection()
+    cur = conn.cursor()
+    heute = date.today().isoformat()
+    cur.execute("""
+    SELECT fahrzeuge.rufname, kisten.nummer, material.name, material.einheit, material.anzahl_soll, material.anzahl_ist, material.ablauf_datum, material.ort, material.bund 
+    FROM material JOIN kisten ON material.kisten_id = kisten.id JOIN fahrzeuge ON kisten.fahrzeug_id = fahrzeuge.id WHERE fahrzeuge.rufname = ? AND (material.anzahl_ist < material.anzahl_soll OR material.ablauf_datum < ?)""",
+     (fahrzeug, heute,))
+    ergebnis = cur.fetchall()
+
+    items = parse_date(ergebnis,6)
+
+    conn.close()
+    return render_template("fahrzeug_probleme.html", fahrzeug=fahrzeug, items=items,  heute=date.today())
+
 @app.route("/<fahrzeug>/kiste_neu", methods=["GET", "POST"])
 def kiste_anlegen(fahrzeug):
     
@@ -99,7 +115,23 @@ def zeige_kisten_inhalt(fahrzeug, kiste):
     items = parse_date(ergebnis,6)
 
     conn.close()
-    return render_template("material.html", items=items, kiste=kiste, fahrzeug=fahrzeug, heute=date.today())   
+    return render_template("material.html", items=items, kiste=kiste, fahrzeug=fahrzeug, heute=date.today())  
+
+@app.route("/<fahrzeug>/<kiste>/probleme")
+def zeige_kisten_probleme(fahrzeug, kiste):
+    conn = get_connection()
+    cur = conn.cursor()
+    heute = date.today().isoformat()
+    cur.execute("""
+    SELECT fahrzeuge.rufname, kisten.nummer, material.name, material.einheit, material.anzahl_soll, material.anzahl_ist, material.ablauf_datum, material.ort, material.bund 
+    FROM material JOIN kisten ON material.kisten_id = kisten.id JOIN fahrzeuge ON kisten.fahrzeug_id = fahrzeuge.id WHERE fahrzeuge.rufname = ? AND kisten.nummer = ? AND (material.anzahl_ist < material.anzahl_soll OR material.ablauf_datum < ?)""",
+     (fahrzeug, kiste, heute,))
+    ergebnis = cur.fetchall()
+
+    items = parse_date(ergebnis,6)
+
+    conn.close()
+    return render_template("material_probleme.html", fahrzeug=fahrzeug, kiste=kiste, items=items, titel=f"{fahrzeug} {kiste} Probleme", heute=date.today()) 
 
 @app.route("/<fahrzeug>/<kiste>/material_neu", methods=["GET", "POST"])
 def material_anlegen(fahrzeug, kiste):
