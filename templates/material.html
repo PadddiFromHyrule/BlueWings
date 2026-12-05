@@ -33,7 +33,7 @@
             <td>{{ item[4] }}</td>
             <td class="{% if item[5] < item[4] %}rot{% endif %}">{{ item[5] }}</td>
             <td class="{% if item[6] is not none and item[6] < heute %}rot{% endif %}">{% if item[6] is not none %}{{ item[6].strftime("%d.%m.%Y") }}{% else %}-{% endif %}</td>
-            <td>{{ item[7] }}</td>
+            <td>{% if item[7] is not none %}{{ item[7] }}{% else %}-{% endif %}</td>
             <td>{% if item[8] == 1 %}✅{% else %}❌{% endif %}</td>
             <td><a href="/{{ item[0] }}/{{ item[1] }}/{{ item[2] }}/bearbeiten">✎</a></td>
         </tr>

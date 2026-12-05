@@ -1,6 +1,0 @@
-- In Kiste: Button für heute gecheckt + Name?
-- In Materialtabelle Ist (+/-) und Ablaufdatum in Tabelle möglich
-- Kennzeichnung für abgelaufenes Material
-- Tabelle für fehlendes und abgelaufenes Material
-- Login-Seite?
-- Code kommentieren
