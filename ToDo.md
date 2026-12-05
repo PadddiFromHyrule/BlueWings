@@ -7,6 +7,7 @@
 - QR-Code Export
 - Login-Seite/Passwort-Schutz
 - Fehlermeldungen
+- Logs
 ## Ideen
 - Benachrichtigungen bei ablaufenden Material
 # Design

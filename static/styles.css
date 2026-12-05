@@ -1,5 +1,25 @@
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100%;
+    margin: 0;
+}
+
 body{text-align:center; /* Text zentrieren */
-font-family: "Segoe UI", Arial, sans-serif;} /* Schriftart ohne Serifen */
+font-family: "Segoe UI", Arial, sans-serif;/* Schriftart ohne Serifen */
+display: flex;
+align-items: center;
+    flex-direction: column;
+    min-height: 100vh;
+    text-align: center;} 
+
+
+main {
+    flex: 1;
+    padding: 0 12px;
+}
 
 table {
     margin-left: auto; /* Abstand zum linken Rand automatisch */
@@ -37,11 +57,7 @@ tbody tr:nth-child(even) td {
   padding: 10px 20px;
   text-decoration: none;
   border-radius: 5px;
-}
-
-.btn-abstand {
-    display: inline-block;
-    margin-top: 10px;
+  display: inline-block;
 }
 
 .form-card {

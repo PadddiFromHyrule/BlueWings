@@ -2,7 +2,8 @@
 
 {% block body %}
 <h1>Material von {{ kiste }} in {{ fahrzeug }}</h1>
-<a href="/" class="btn">Fahrzeug-Übersicht</a> &nbsp; <a href="/{{ fahrzeug }}" class="btn">Zurück zu {{ fahrzeug }}</a> &nbsp; <a href="/{{ fahrzeug }}/{{ kiste }}/probleme" class="btn">Probleme in {{ kiste }} von {{ fahrzeug }}</a>
+<p><a href="/" class="btn">Fahrzeug-Übersicht</a> &nbsp; <a href="/{{ fahrzeug }}" class="btn">Zurück zu {{ fahrzeug }}</a></p>
+<p><a href="/{{ fahrzeug }}/{{ kiste }}/probleme" class="btn">Probleme in {{ kiste }} von {{ fahrzeug }}</a></p>
 <h2>Neues Material anlegen</h2>
 <a href="/{{ fahrzeug }}/{{ kiste }}/material_neu" class="btn">Material anlegen</a>
 
