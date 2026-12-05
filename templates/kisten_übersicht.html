@@ -4,7 +4,8 @@
 <h1>Kisten-Übersicht</h1>
 <a href="/" class="btn">Fahrzeug-Übersicht</a> &nbsp; <a href="/material" class="btn">Material-Übersicht</a>
 <h2>Liste aller Kisten</h2>
-<table>
+<input type="search" id="tableSearch" placeholder="Tabelle filtern...">
+<table id="materialTable">
     <thead>
         <tr>
             <th>Rufname</th>
@@ -26,4 +27,7 @@
 
 
 </table>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='table-filter.js') }}"></script>
 {% endblock %}

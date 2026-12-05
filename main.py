@@ -209,6 +209,6 @@ def zeige_material_probleme():
     return render_template("material_übersicht.html", items=items, titel="Material Probleme", heute=date.today())
 
 if __name__ == "__main__":
-    app.run()
+    app.run() # host="0.0.0.0" für Netzwerk
 
 

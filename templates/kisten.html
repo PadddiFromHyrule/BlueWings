@@ -6,7 +6,8 @@
 <h2>Neue Kiste anlegen</h2>
 <a href="/{{ fahrzeug }}/kiste_neu" class="btn">Kiste anlegen</a>
 <h2>Liste der Kisten</h2>
-<table>
+<input type="search" id="tableSearch" placeholder="Tabelle filtern...">
+<table id="materialTable">
     <thead>
         <tr>
             <th>Rufname</th>
@@ -30,4 +31,7 @@
 
 
 </table>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='table-filter.js') }}"></script>
 {% endblock %}
