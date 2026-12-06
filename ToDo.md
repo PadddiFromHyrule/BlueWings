@@ -10,9 +10,7 @@
 ## Ideen
 - Benachrichtigungen bei ablaufenden Material
 # Design
-- Versionsnummer
 - Tabellen auf Handy schicker
 # Sonstiges
 - Code besser kommentieren
 - Code aufräumen
-- Schickes Logo

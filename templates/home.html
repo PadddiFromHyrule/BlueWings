@@ -1,8 +1,7 @@
 {% extends 'layout.html' %}
 
 {% block body %}
-<h1>🦋BlueWings🦋</h1>
-<p>Die Materialverwaltung für Schmetterlinge!</p>
+<img src="{{ url_for('static', filename='Logo.png') }}" alt="Logo von BlueWings" width="500">
 <p><a href="/kisten" class="btn">Kisten-Übersicht</a> &nbsp; <a href="/material" class="btn">Material-Übersicht</a></p>
 <p><a href="/material/probleme" class="btn btn-abstand">Material Probleme</a></p>
 <h2>Liste der Fahrzeuge</h2>
