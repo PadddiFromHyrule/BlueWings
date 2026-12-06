@@ -1,11 +1,10 @@
-from datetime import datetime, date
+from datetime import date
 from dateutil.relativedelta import relativedelta
-from pathlib import Path
 from flask import Flask, render_template, request, redirect, url_for, send_from_directory
 
 from init_db import get_connection, init_db
 import db
-from helpers import parse_date, check_leer
+from helpers import parse_date, check_leer, parse_bund
 
 init_db()
 
@@ -13,6 +12,7 @@ app = Flask(__name__)
 
 @app.route("/")
 def zeige_fahrzeuge():
+    # Startseite mit Fahrzeugübersicht
     conn = get_connection()
     cur = conn.cursor()
     cur.execute("SELECT rufname FROM fahrzeuge ORDER BY rufname")
@@ -20,13 +20,14 @@ def zeige_fahrzeuge():
     conn.close()
     return render_template("home.html", fahrzeuge=ergebnis) 
 
-# Web-App
+# Für die Web-App
 @app.route("/sw.js")
 def service_worker():
     return send_from_directory(".", "sw.js", mimetype="application/javascript")
 
 @app.route("/<fahrzeug>")
 def zeige_kisten_fahrzeug(fahrzeug):
+    # Zeigt die Kisten auf dem Fahrzeug
     conn = get_connection()
     cur = conn.cursor()
     cur.execute("""SELECT fahrzeuge.rufname, kisten.nummer, kisten.name, kisten.letzter_check 
@@ -44,6 +45,7 @@ def zeige_kisten_fahrzeug(fahrzeug):
 
 @app.route("/<fahrzeug>/probleme")
 def zeige_fahrzeug_probleme(fahrzeug):
+    # Zeigt alle abgelaufenen oder fehlenden Sachen auf dem Fahrzeug
     conn = get_connection()
     cur = conn.cursor()
     heute = date.today()
@@ -61,7 +63,7 @@ def zeige_fahrzeug_probleme(fahrzeug):
 
 @app.route("/<fahrzeug>/kiste_neu", methods=["GET", "POST"])
 def kiste_anlegen(fahrzeug):
-    
+    # Neue Kiste auf einem Fahrzeug anlegen
     if request.method == "POST":
         nummer = request.form.get("nummer")
         name = request.form.get("name")
@@ -74,6 +76,7 @@ def kiste_anlegen(fahrzeug):
 
 @app.route("/<fahrzeug>/<kiste>/bearbeiten", methods=["GET", "POST"])
 def kiste_edit(fahrzeug, kiste):
+    # Daten einer Kiste bearbeiten
     conn = get_connection()
     cur = conn.cursor()
     cur.execute(
@@ -102,6 +105,7 @@ def kiste_edit(fahrzeug, kiste):
 
 @app.route("/<fahrzeug>/<kiste>")
 def zeige_kisten_inhalt(fahrzeug, kiste):
+    # Zeigt alle Materialien einer Kiste
     conn = get_connection()
     cur = conn.cursor()
     cur.execute("""
@@ -122,6 +126,7 @@ def zeige_kisten_inhalt(fahrzeug, kiste):
 
 @app.route("/<fahrzeug>/<kiste>/probleme")
 def zeige_kisten_probleme(fahrzeug, kiste):
+    # Zeigt alle abgelaufenen und fehlenden Materialien in einer Kiste
     conn = get_connection()
     cur = conn.cursor()
     heute = date.today().isoformat()
@@ -139,7 +144,7 @@ def zeige_kisten_probleme(fahrzeug, kiste):
 
 @app.route("/<fahrzeug>/<kiste>/material_neu", methods=["GET", "POST"])
 def material_anlegen(fahrzeug, kiste):
-    
+    # Neues Material in einer Kiste anlegen
     if request.method == "POST":
         rufname = fahrzeug
         nummer = kiste
@@ -149,11 +154,8 @@ def material_anlegen(fahrzeug, kiste):
         einheit = request.form.get("einheit")
         ablauf_datum = check_leer(request.form.get("ablauf_datum"))
         ort = check_leer(request.form.get("ort"))
-        bund = request.form.get("bund")
-        if bund == "on":
-            bund = 1
-        else:
-            bund = 0
+        bund = parse_bund(request.form.get("bund"))
+
         if einheit == "":
             einheit = "Stück"
         db.material_neu(rufname, nummer, name, anzahl_soll, anzahl_ist, ablauf_datum, ort, einheit, bund)
@@ -163,6 +165,7 @@ def material_anlegen(fahrzeug, kiste):
 
 @app.route("/<fahrzeug>/<kiste>/<path:material>/bearbeiten", methods=["GET", "POST"])
 def material_edit(fahrzeug, kiste, material):
+    # Bearbeiten von einem Material
     conn = get_connection()
     cur = conn.cursor()
     cur.execute(
@@ -187,11 +190,7 @@ def material_edit(fahrzeug, kiste, material):
         neue_einheit = request.form.get("einheit")
         neues_ablauf_datum = check_leer(request.form.get("ablauf_datum"))
         neuer_ort = check_leer(request.form.get("ort"))
-        neu_bund = request.form.get("bund")
-        if neu_bund == "on":
-            neu_bund = 1
-        else:
-            neu_bund = 0
+        neu_bund = parse_bund(request.form.get("bund"))
         if neue_einheit == "":
             neue_einheit = "Stück"
         db.material_bearbeiten(rufname, nummer, material, neuer_name, neue_anzahl_soll, neue_anzahl_ist, neues_ablauf_datum, neuer_ort, neue_einheit, neu_bund)
@@ -201,6 +200,7 @@ def material_edit(fahrzeug, kiste, material):
 
 @app.route("/kisten")
 def zeige_kisten():
+    # Zeigt Übersicht aller Kisten
     conn = get_connection()
     cur = conn.cursor()
     cur.execute("""SELECT fahrzeuge.rufname, kisten.nummer, kisten.name, kisten.letzter_check 
@@ -216,6 +216,7 @@ def zeige_kisten():
 
 @app.route("/material")
 def zeige_material():
+    # Zeigt Übersicht aller Materialien
     conn = get_connection()
     cur = conn.cursor()
     cur.execute("""
@@ -231,6 +232,7 @@ def zeige_material():
 
 @app.route("/material/probleme")
 def zeige_material_probleme():
+    # Zeigt alle abgelaufnen oder fehlenden Materialien
     conn = get_connection()
     cur = conn.cursor()
     heute = date.today().isoformat()

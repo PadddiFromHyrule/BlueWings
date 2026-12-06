@@ -10,8 +10,15 @@ def parse_date(liste, index):
         items.append(element)
     return items
 
+def parse_bund(bund):
+        if bund == "on":
+            return 1
+        else:
+            return 0
+
 def check_leer(input):
     if input == '' or input == 'None':
         return None
     else:
         return input
+
