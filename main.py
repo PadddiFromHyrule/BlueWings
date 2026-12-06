@@ -1,4 +1,5 @@
 from datetime import datetime, date
+from dateutil.relativedelta import relativedelta
 from pathlib import Path
 from flask import Flask, render_template, request, redirect, url_for, send_from_directory
 
@@ -45,7 +46,8 @@ def zeige_kisten_fahrzeug(fahrzeug):
 def zeige_fahrzeug_probleme(fahrzeug):
     conn = get_connection()
     cur = conn.cursor()
-    heute = date.today().isoformat()
+    heute = date.today()
+    in_3_monaten = date.today() + relativedelta(months=3)
     cur.execute("""
     SELECT fahrzeuge.rufname, kisten.nummer, material.name, material.einheit, material.anzahl_soll, material.anzahl_ist, material.ablauf_datum, material.ort, material.bund 
     FROM material JOIN kisten ON material.kisten_id = kisten.id JOIN fahrzeuge ON kisten.fahrzeug_id = fahrzeuge.id WHERE fahrzeuge.rufname = ? AND (material.anzahl_ist < material.anzahl_soll OR material.ablauf_datum < ?)""",
@@ -55,7 +57,7 @@ def zeige_fahrzeug_probleme(fahrzeug):
     items = parse_date(ergebnis,6)
 
     conn.close()
-    return render_template("fahrzeug_probleme.html", fahrzeug=fahrzeug, items=items,  heute=date.today())
+    return render_template("fahrzeug_probleme.html", fahrzeug=fahrzeug, items=items,  heute=date.today(), grenze=in_3_monaten)
 
 @app.route("/<fahrzeug>/kiste_neu", methods=["GET", "POST"])
 def kiste_anlegen(fahrzeug):
@@ -110,18 +112,20 @@ def zeige_kisten_inhalt(fahrzeug, kiste):
         WHERE fahrzeuge.rufname = ? AND kisten.nummer = ?
         ORDER BY material.ort, material.name""",
     (fahrzeug, kiste,))
+    in_3_monaten = date.today() + relativedelta(months=3)
     ergebnis = cur.fetchall()
 
     items = parse_date(ergebnis,6)
 
     conn.close()
-    return render_template("material.html", items=items, kiste=kiste, fahrzeug=fahrzeug, heute=date.today())  
+    return render_template("material.html", items=items, kiste=kiste, fahrzeug=fahrzeug, heute=date.today(), grenze=in_3_monaten)  
 
 @app.route("/<fahrzeug>/<kiste>/probleme")
 def zeige_kisten_probleme(fahrzeug, kiste):
     conn = get_connection()
     cur = conn.cursor()
     heute = date.today().isoformat()
+    in_3_monaten = date.today() + relativedelta(months=3)
     cur.execute("""
     SELECT fahrzeuge.rufname, kisten.nummer, material.name, material.einheit, material.anzahl_soll, material.anzahl_ist, material.ablauf_datum, material.ort, material.bund 
     FROM material JOIN kisten ON material.kisten_id = kisten.id JOIN fahrzeuge ON kisten.fahrzeug_id = fahrzeuge.id WHERE fahrzeuge.rufname = ? AND kisten.nummer = ? AND (material.anzahl_ist < material.anzahl_soll OR material.ablauf_datum < ?)""",
@@ -131,7 +135,7 @@ def zeige_kisten_probleme(fahrzeug, kiste):
     items = parse_date(ergebnis,6)
 
     conn.close()
-    return render_template("material_probleme.html", fahrzeug=fahrzeug, kiste=kiste, items=items, titel=f"{fahrzeug} {kiste} Probleme", heute=date.today()) 
+    return render_template("material_probleme.html", fahrzeug=fahrzeug, kiste=kiste, items=items, titel=f"{fahrzeug} {kiste} Probleme", heute=date.today(), grenze=in_3_monaten) 
 
 @app.route("/<fahrzeug>/<kiste>/material_neu", methods=["GET", "POST"])
 def material_anlegen(fahrzeug, kiste):
@@ -220,15 +224,17 @@ def zeige_material():
     ergebnis = cur.fetchall()
 
     items = parse_date(ergebnis,6)
+    in_3_monaten = date.today() + relativedelta(months=3)
 
     conn.close()
-    return render_template("material_übersicht.html", items=items, titel="Material-Übersicht", heute=date.today())
+    return render_template("material_übersicht.html", items=items, titel="Material-Übersicht", heute=date.today(), grenze=in_3_monaten)
 
 @app.route("/material/probleme")
 def zeige_material_probleme():
     conn = get_connection()
     cur = conn.cursor()
     heute = date.today().isoformat()
+    in_3_monaten = date.today() + relativedelta(months=3)
     cur.execute("""
     SELECT fahrzeuge.rufname, kisten.nummer, material.name, material.einheit, material.anzahl_soll, material.anzahl_ist, material.ablauf_datum, material.ort, material.bund 
     FROM material JOIN kisten ON material.kisten_id = kisten.id JOIN fahrzeuge ON kisten.fahrzeug_id = fahrzeuge.id WHERE material.anzahl_ist < material.anzahl_soll OR material.ablauf_datum < ?""",
@@ -238,7 +244,7 @@ def zeige_material_probleme():
     items = parse_date(ergebnis,6)
 
     conn.close()
-    return render_template("material_übersicht.html", items=items, titel="Material Probleme", heute=date.today())
+    return render_template("material_übersicht.html", items=items, titel="Material Probleme", heute=date.today(), grenze=in_3_monaten)
 
 if __name__ == "__main__":
     app.run() # host="0.0.0.0" für Netzwerk

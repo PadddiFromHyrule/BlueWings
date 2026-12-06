@@ -1,0 +1,22 @@
+<table id="materialTable">
+    <thead>
+        <tr>
+            <th>Rufname</th>
+            <th>Nummer</th>
+            <th>Name</th>
+            <th>Letzter Check</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for kiste in kisten %}
+        <tr>
+            <td><a href="/{{ kiste[0] }}">{{ kiste[0] }}</a></td>
+            <td><a href="/{{ kiste[0] }}/{{ kiste[1] }}">{{ kiste[1] }}</a></td>
+            <td>{{ kiste[2] }}</td>
+            <td>{% if kiste[3] is not none %}{{ kiste[3].strftime("%d.%m.%Y") }}{% else %}-{% endif %}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+
+
+</table>

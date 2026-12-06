@@ -50,6 +50,9 @@ tbody tr:nth-child(even) td {
     color: red;
     font-weight: bold;
 }
+.gelb {
+    color: #b28704; 
+}
 
 .btn {
   background-color: #0078D4;
