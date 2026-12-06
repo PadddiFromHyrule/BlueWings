@@ -19,6 +19,8 @@ align-items: center;
 main {
     flex: 1;
     padding: 0 12px;
+    min-width: 0;
+    max-width: 100%;
 }
 
 table {
@@ -119,6 +121,13 @@ tbody tr:nth-child(even) td {
 #tableSearch:focus {
     outline: none;
     border-color: #e13030;
+}
+
+.table-wrapper {
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
 }
 
 .footer-leiste {
