@@ -49,6 +49,14 @@ def init_db():
         )
     """)
 
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS feedback (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT,
+            feedback TEXT NOT NULL
+        )
+    """)
+
     # Fahrzeuge anlegen
     fahrzeuge = [
         ("49-96-1",),

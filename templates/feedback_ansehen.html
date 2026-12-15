@@ -1,0 +1,25 @@
+{% extends 'layout.html' %}
+
+{% block body %}
+<h1>Feedback</h1>
+<p><a href="/feedback" class="btn">Feedback geben</a> &nbsp; <a href="/" class="btn">Fahrzeug-Übersicht</a></p>
+<h2>Gegebenes Feedback</h2>
+<table>    
+<thead>
+        <tr>
+            <th>Name</th>
+            <th>Feedback</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for feedback in feedbacks %}
+        <tr>
+            <td>{{ feedback[0] }}</td>
+            <td>{{ feedback[1] }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+
+
+</table>
+{% endblock %}

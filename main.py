@@ -248,6 +248,28 @@ def zeige_material_probleme():
     conn.close()
     return render_template("material_übersicht.html", items=items, titel="Material Probleme", heute=date.today(), grenze=in_3_monaten)
 
+@app.route("/feedback", methods=["GET", "POST"])
+def feedback_anlegen():
+    # Feedback anlegen
+    if request.method == "POST":
+        name = check_leer(request.form.get("name"))
+        feedback = request.form.get("feedback")
+
+        db.feedback_neu(feedback, name)
+
+        return redirect(url_for("feedback_anlegen"))
+    return render_template("feedback.html") 
+
+@app.route("/feedback_ansehen")
+def zeige_feedback():
+    # STabelle mit Feedback
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT name, feedback FROM feedback")
+    ergebnis = cur.fetchall()
+    conn.close()
+    return render_template("feedback_ansehen.html", feedbacks=ergebnis) 
+
 if __name__ == "__main__":
     app.run() # host="0.0.0.0" für Netzwerk
 

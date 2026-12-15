@@ -15,6 +15,18 @@ def kiste_neu(rufname, nummer, name, letzter_check=None):
     conn.commit()
     conn.close()
 
+def feedback_neu(feedback, name=None):
+    conn = get_connection()
+    cur = conn.cursor()
+
+    cur.execute(
+        "INSERT OR IGNORE INTO feedback (name, feedback) VALUES (?, ?)",
+        (name, feedback),
+    )
+
+    conn.commit()
+    conn.close()
+
 def kiste_bearbeiten(rufname, nummer, neue_nummer, neuer_name, neuer_check=None):
     conn = get_connection()
     cur = conn.cursor()

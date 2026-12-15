@@ -1,0 +1,15 @@
+{% extends 'layout.html' %}
+
+{% block body %}
+<h1>Feedback</h1>
+<a href="/" class="btn">Zurück zur Fahrzeug-Übersicht</a>
+<h2>Feedback geben</h2>
+<form action="{{ url_for("feedback_anlegen") }}" method="post" class="form-card">
+<label for="Nummer">Name:</label>
+<input type="text" id="name" name="name" placeholder="Arno Nyhm">
+<label for="Name">Feedback:</label>
+<input type="text" id="feedback" name="feedback" placeholder="Gefällt mir eigentlich ganz gut.">
+<button type="submit">Feedback speichern!</button>
+</form>
+<a href="/feedback_ansehen" class="btn">Feedback ansehen</a>
+{% endblock %}
