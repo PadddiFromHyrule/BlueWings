@@ -124,6 +124,11 @@ def zeige_kisten_inhalt(fahrzeug, kiste):
     conn.close()
     return render_template("material.html", items=items, kiste=kiste, fahrzeug=fahrzeug, heute=date.today(), grenze=in_3_monaten)  
 
+@app.post("/<fahrzeug>/<kiste>/heute-gecheckt")
+def heute_gecheckt(fahrzeug, kiste):
+    db.kiste_heute_gecheckt(fahrzeug, kiste)
+    return redirect(url_for("zeige_kisten_fahrzeug", fahrzeug=fahrzeug))
+
 @app.route("/<fahrzeug>/<kiste>/probleme")
 def zeige_kisten_probleme(fahrzeug, kiste):
     # Zeigt alle abgelaufenen und fehlenden Materialien in einer Kiste
