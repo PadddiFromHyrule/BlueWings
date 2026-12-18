@@ -5,6 +5,7 @@
             <th>Nummer</th>
             <th>Name</th>
             <th>Letzter Check</th>
+            <th></th>
         </tr>
     </thead>
     <tbody>
@@ -14,6 +15,7 @@
             <td><a href="/{{ kiste[0] }}/{{ kiste[1] }}">{{ kiste[1] }}</a></td>
             <td>{{ kiste[2] }}</td>
             <td>{% if kiste[3] is not none %}{{ kiste[3].strftime("%d.%m.%Y") }}{% else %}-{% endif %}</td>
+            <td><a href="/{{ kiste[0] }}/{{ kiste[1] }}/bearbeiten">✎</a></td>
         </tr>
         {% endfor %}
     </tbody>
